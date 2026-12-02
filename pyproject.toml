@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datarace"
+version = "1.1.0"
+description = "Automated Database Concurrency Bug Discovery & Minimal Reproduction Engine"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "sqlalchemy>=2.0.0",
+    "psycopg[binary]>=3.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+datarace = "datarace.cli.main:main"
+
+[tool.setuptools.package-dir]
+datarace = "."
+
+[tool.setuptools]
+packages = [
+    "datarace",
+    "datarace.core",
+    "datarace.tracer",
+    "datarace.analyzer",
+    "datarace.scheduler",
+    "datarace.replay",
+    "datarace.invariants",
+    "datarace.reducer",
+    "datarace.benchmarks",
+    "datarace.cli",
+    "datarace.pg_env",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "postgres: marks tests that require a live PostgreSQL test database",
+]

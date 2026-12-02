@@ -3,6 +3,7 @@ DataRace Command Line Interface (CLI).
 Provides developer commands for tracing, conflict analysis, DPOR schedule exploration, deterministic replay, and benchmark evaluation.
 """
 
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -11,6 +12,17 @@ root_dir = Path(__file__).resolve().parent.parent
 for p in [str(root_dir), str(root_dir.parent)]:
     if p not in sys.path:
         sys.path.insert(0, p)
+
+if importlib.util.find_spec("datarace") is None:
+    spec = importlib.util.spec_from_file_location(
+        "datarace",
+        root_dir / "__init__.py",
+        submodule_search_locations=[str(root_dir)],
+    )
+    if spec and spec.loader:
+        pkg = importlib.util.module_from_spec(spec)
+        sys.modules["datarace"] = pkg
+        spec.loader.exec_module(pkg)
 
 import argparse
 import json
