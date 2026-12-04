@@ -1,0 +1,3494 @@
+{
+  "scenario_id": "scenario_d_lost_update",
+  "code": "D",
+  "title": "Lost Update",
+  "description": "T1 deposits +$50 and T2 withdraws -$20 concurrently using stale reads of initial $100 balance.",
+  "initial_state": "accounts(id=1, owner='Alice', balance=100)",
+  "expected_outcome": "Final balance equals $130 (no lost deposit or withdrawal).",
+  "counts": {
+    "serial_total": 2,
+    "serial_passed": 2,
+    "sync_concurrent_total": 10,
+    "sync_concurrent_failed": 10,
+    "free_concurrent_total": 10,
+    "free_concurrent_failed": 10
+  },
+  "serial_trials": [
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "serial_t1_t2",
+      "trial_index": 1,
+      "passed": true,
+      "failed_invariants": [],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 150,
+          "new_balance": 130
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            130
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 77.911,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.5161083,
+          "duration_ms": 0.219,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.5172474,
+          "duration_ms": 1.113,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.5177717,
+          "duration_ms": 0.501,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.5184448,
+          "duration_ms": 0.651,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.5358338,
+          "duration_ms": 0.199,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.5369468,
+          "duration_ms": 1.086,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              150
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.537461,
+          "duration_ms": 0.491,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            130
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.5381331,
+          "duration_ms": 0.65,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "serial_t2_t1",
+      "trial_index": 2,
+      "passed": true,
+      "failed_invariants": [],
+      "tx_outcomes": {
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        },
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 80,
+          "new_balance": 130
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            130
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 77.737,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.6221373,
+          "duration_ms": 0.317,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.6237879,
+          "duration_ms": 1.599,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.6245008,
+          "duration_ms": 0.668,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.6253493,
+          "duration_ms": 0.808,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.6422064,
+          "duration_ms": 0.261,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.6433873,
+          "duration_ms": 1.153,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              80
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.643959,
+          "duration_ms": 0.547,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            130
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "MainThread",
+          "timestamp": 1797064791.6446972,
+          "duration_ms": 0.707,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ],
+  "sync_concurrent_trials": [
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_synchronized",
+      "trial_index": 1,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        },
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            150
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.48,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.7286685,
+          "duration_ms": 0.165,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.7297828,
+          "duration_ms": 1.086,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.7326164,
+          "duration_ms": 0.31,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.7338805,
+          "duration_ms": 1.223,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.7345798,
+          "duration_ms": 0.652,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.7353437,
+          "duration_ms": 0.732,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.7357285,
+          "duration_ms": 1.677,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.736694,
+          "duration_ms": 0.924,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_synchronized",
+      "trial_index": 2,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        },
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            150
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.01,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.8232238,
+          "duration_ms": 0.26,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.8233917,
+          "duration_ms": 0.311,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.8246305,
+          "duration_ms": 1.207,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.8247612,
+          "duration_ms": 1.485,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.8255215,
+          "duration_ms": 0.72,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.8266826,
+          "duration_ms": 1.119,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.8271062,
+          "duration_ms": 2.193,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.8283274,
+          "duration_ms": 1.182,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_synchronized",
+      "trial_index": 3,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 61.11,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.9134436,
+          "duration_ms": 0.436,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.9136965,
+          "duration_ms": 0.444,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.9149036,
+          "duration_ms": 1.171,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.9150443,
+          "duration_ms": 1.565,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.9157808,
+          "duration_ms": 0.693,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064791.916539,
+          "duration_ms": 0.732,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.9168618,
+          "duration_ms": 1.686,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064791.9176767,
+          "duration_ms": 0.791,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_synchronized",
+      "trial_index": 4,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 60.375,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.0032434,
+          "duration_ms": 0.446,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.003419,
+          "duration_ms": 0.383,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.0045712,
+          "duration_ms": 1.129,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.0046895,
+          "duration_ms": 1.405,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.0052874,
+          "duration_ms": 0.563,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.0060406,
+          "duration_ms": 0.727,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.0063653,
+          "duration_ms": 1.564,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.0071757,
+          "duration_ms": 0.774,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_synchronized",
+      "trial_index": 5,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        },
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            150
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.097,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.0935388,
+          "duration_ms": 0.314,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.0937588,
+          "duration_ms": 0.376,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.0951133,
+          "duration_ms": 1.541,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.09526,
+          "duration_ms": 1.464,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.0960464,
+          "duration_ms": 0.729,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.096873,
+          "duration_ms": 0.77,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.0973048,
+          "duration_ms": 1.88,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.098169,
+          "duration_ms": 0.815,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_synchronized",
+      "trial_index": 6,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 61.294,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.1829102,
+          "duration_ms": 0.431,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.183406,
+          "duration_ms": 0.219,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.1841586,
+          "duration_ms": 1.198,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.18464,
+          "duration_ms": 1.205,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.185323,
+          "duration_ms": 0.558,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.186063,
+          "duration_ms": 0.714,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.1864927,
+          "duration_ms": 1.818,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.1872892,
+          "duration_ms": 0.768,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_synchronized",
+      "trial_index": 7,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        },
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            150
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 60.711,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.271907,
+          "duration_ms": 0.263,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.2720416,
+          "duration_ms": 0.243,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.2731977,
+          "duration_ms": 1.251,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.2733285,
+          "duration_ms": 1.263,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.2739937,
+          "duration_ms": 0.621,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.2747364,
+          "duration_ms": 0.697,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.2750216,
+          "duration_ms": 1.526,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.2756724,
+          "duration_ms": 0.627,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_synchronized",
+      "trial_index": 8,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.755,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.3630996,
+          "duration_ms": 0.246,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.3636103,
+          "duration_ms": 0.318,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.3643782,
+          "duration_ms": 1.245,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.364742,
+          "duration_ms": 1.089,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.3654656,
+          "duration_ms": 0.66,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.3662138,
+          "duration_ms": 0.718,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.3665361,
+          "duration_ms": 1.598,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.3676314,
+          "duration_ms": 1.059,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_synchronized",
+      "trial_index": 9,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.006,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.4571726,
+          "duration_ms": 0.262,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.4577413,
+          "duration_ms": 0.333,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.4585943,
+          "duration_ms": 1.375,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.458882,
+          "duration_ms": 1.098,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.459607,
+          "duration_ms": 0.659,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.46034,
+          "duration_ms": 0.701,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.4606829,
+          "duration_ms": 1.588,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.4615219,
+          "duration_ms": 0.793,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_synchronized",
+      "trial_index": 10,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        },
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            150
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.349,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.5506673,
+          "duration_ms": 0.286,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.5510855,
+          "duration_ms": 0.231,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.5519402,
+          "duration_ms": 1.243,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.5521526,
+          "duration_ms": 1.041,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.552917,
+          "duration_ms": 0.71,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.55366,
+          "duration_ms": 0.715,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.5539892,
+          "duration_ms": 1.646,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.5548306,
+          "duration_ms": 0.799,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ],
+  "free_concurrent_trials": [
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_free",
+      "trial_index": 1,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 60.898,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.6418667,
+          "duration_ms": 0.26,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.6424997,
+          "duration_ms": 0.283,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.6432765,
+          "duration_ms": 1.377,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.6435418,
+          "duration_ms": 1.01,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.6441174,
+          "duration_ms": 0.809,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.6449695,
+          "duration_ms": 0.813,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.645371,
+          "duration_ms": 1.797,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.6461196,
+          "duration_ms": 0.719,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_free",
+      "trial_index": 2,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 61.124,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.7308025,
+          "duration_ms": 0.28,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.7319205,
+          "duration_ms": 0.189,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.732128,
+          "duration_ms": 1.297,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.7328064,
+          "duration_ms": 0.651,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.7330115,
+          "duration_ms": 1.067,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.7335384,
+          "duration_ms": 0.706,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.7338963,
+          "duration_ms": 0.866,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.7346232,
+          "duration_ms": 0.701,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_free",
+      "trial_index": 3,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 57.004,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.81812,
+          "duration_ms": 0.254,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.8186934,
+          "duration_ms": 0.269,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.8193662,
+          "duration_ms": 1.217,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.8199024,
+          "duration_ms": 1.184,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.820075,
+          "duration_ms": 0.684,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.8208413,
+          "duration_ms": 0.743,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.8211942,
+          "duration_ms": 1.268,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.82191,
+          "duration_ms": 0.693,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_free",
+      "trial_index": 4,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        },
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            150
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 61.877,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.9032774,
+          "duration_ms": 0.234,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.9043133,
+          "duration_ms": 0.225,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.9046838,
+          "duration_ms": 1.377,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.9055002,
+          "duration_ms": 1.151,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.9057481,
+          "duration_ms": 1.036,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.906648,
+          "duration_ms": 0.861,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.9069347,
+          "duration_ms": 1.403,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.908054,
+          "duration_ms": 1.08,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_free",
+      "trial_index": 5,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 60.983,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.9957442,
+          "duration_ms": 0.222,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.9966936,
+          "duration_ms": 0.242,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.9971018,
+          "duration_ms": 1.323,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.997865,
+          "duration_ms": 0.726,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.998067,
+          "duration_ms": 1.339,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064792.9986713,
+          "duration_ms": 0.767,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064792.9992628,
+          "duration_ms": 1.168,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.000476,
+          "duration_ms": 1.163,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_free",
+      "trial_index": 6,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 60.853,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.0872796,
+          "duration_ms": 0.216,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.088245,
+          "duration_ms": 0.24,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.0885544,
+          "duration_ms": 1.239,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.0891361,
+          "duration_ms": 0.554,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.0895302,
+          "duration_ms": 1.248,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.0899136,
+          "duration_ms": 0.752,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.0904026,
+          "duration_ms": 0.825,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.091172,
+          "duration_ms": 0.734,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_free",
+      "trial_index": 7,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.639,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.1776133,
+          "duration_ms": 0.296,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.1777513,
+          "duration_ms": 0.321,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.179242,
+          "duration_ms": 1.585,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.179467,
+          "duration_ms": 1.694,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.1799326,
+          "duration_ms": 0.656,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.180739,
+          "duration_ms": 0.779,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.1811028,
+          "duration_ms": 1.612,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.181861,
+          "duration_ms": 0.73,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_free",
+      "trial_index": 8,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.428,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.265751,
+          "duration_ms": 0.346,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.2662823,
+          "duration_ms": 0.314,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.2672164,
+          "duration_ms": 1.426,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.2674963,
+          "duration_ms": 1.179,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.2679107,
+          "duration_ms": 0.662,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.2686725,
+          "duration_ms": 0.735,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.2690804,
+          "duration_ms": 1.554,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.2698069,
+          "duration_ms": 0.694,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_free",
+      "trial_index": 9,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        },
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            80
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 61.977,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.3565419,
+          "duration_ms": 0.351,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.356941,
+          "duration_ms": 0.228,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.3579552,
+          "duration_ms": 1.371,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.3582017,
+          "duration_ms": 1.235,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.3587348,
+          "duration_ms": 0.743,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.3594642,
+          "duration_ms": 0.701,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.3598235,
+          "duration_ms": 1.592,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.3607113,
+          "duration_ms": 0.851,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_d_lost_update",
+      "mode": "concurrent_free",
+      "trial_index": 10,
+      "passed": false,
+      "failed_invariants": [
+        "balance_equals_130: expected balance == 130, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_Withdraw20": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 80
+        },
+        "T1_Deposit50": {
+          "outcome": "updated",
+          "observed_balance": 100,
+          "new_balance": 150
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            150
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 61.429,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.4476004,
+          "duration_ms": 0.274,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.447764,
+          "duration_ms": 0.272,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.4488435,
+          "duration_ms": 1.205,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.4491131,
+          "duration_ms": 1.314,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.4494836,
+          "duration_ms": 0.611,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            80
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_Withdraw20",
+          "thread_name": "T2_Withdraw20",
+          "timestamp": 1797064793.450516,
+          "duration_ms": 1.002,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.4508924,
+          "duration_ms": 1.746,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            150
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_Deposit50",
+          "thread_name": "T1_Deposit50",
+          "timestamp": 1797064793.4521205,
+          "duration_ms": 1.189,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ]
+}

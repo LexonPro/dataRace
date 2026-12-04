@@ -1,0 +1,31 @@
+DataRace Phase 3 PostgreSQL Experiment Log (Connected to datarace_test (PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu))
+Target DB: datarace_test | Isolated Schema: datarace_exp
+==============================================================================
+[Scenario A] Inventory Overselling
+  Serial Baselines : 2/2 passed
+  Sync Concurrent  : 10/10 reproduced invariant violation
+  Free Concurrent  : 10/10 reproduced invariant violation
+  Sample Snapshot  : {'products': [[1, 'Limited GPU', -1]], 'orders': [[1, 1, 'Customer_B'], [2, 1, 'Customer_A']]}
+  Trace File       : /home/lexon/Project/txnHunt/logs/phase3/scenario_a_inventory_overselling.json
+------------------------------------------------------------------------------
+[Scenario B] Double Withdrawal
+  Serial Baselines : 2/2 passed
+  Sync Concurrent  : 10/10 reproduced invariant violation
+  Free Concurrent  : 10/10 reproduced invariant violation
+  Sample Snapshot  : {'accounts': [[1, 'Alice', 40]], 'withdrawals': [[1, 1, 60, 'Web'], [2, 1, 60, 'ATM']]}
+  Trace File       : /home/lexon/Project/txnHunt/logs/phase3/scenario_b_double_withdrawal.json
+------------------------------------------------------------------------------
+[Scenario C] Double Booking
+  Serial Baselines : 2/2 passed
+  Sync Concurrent  : 10/10 reproduced invariant violation
+  Free Concurrent  : 9/10 reproduced invariant violation
+  Sample Snapshot  : {'seats': [[42, 'A1', True]], 'bookings': [[1, 42, 'Bob'], [2, 42, 'Alice']]}
+  Trace File       : /home/lexon/Project/txnHunt/logs/phase3/scenario_c_double_booking.json
+------------------------------------------------------------------------------
+[Scenario D] Lost Update
+  Serial Baselines : 2/2 passed
+  Sync Concurrent  : 10/10 reproduced invariant violation
+  Free Concurrent  : 10/10 reproduced invariant violation
+  Sample Snapshot  : {'accounts': [[1, 'Alice', 150]]}
+  Trace File       : /home/lexon/Project/txnHunt/logs/phase3/scenario_d_lost_update.json
+------------------------------------------------------------------------------

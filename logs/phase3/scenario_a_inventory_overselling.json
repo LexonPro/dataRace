@@ -1,0 +1,4322 @@
+{
+  "scenario_id": "scenario_a_inventory_overselling",
+  "code": "A",
+  "title": "Inventory Overselling",
+  "description": "Two concurrent customers read stock=1 and both purchase the last available product.",
+  "initial_state": "products(id=1, name='Limited GPU', stock=1); orders empty",
+  "expected_outcome": "Only one customer succeeds; stock ends at 0 (never negative) and orders count <= 1.",
+  "counts": {
+    "serial_total": 2,
+    "serial_passed": 2,
+    "sync_concurrent_total": 10,
+    "sync_concurrent_failed": 10,
+    "free_concurrent_total": 10,
+    "free_concurrent_failed": 10
+  },
+  "serial_trials": [
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "serial_t1_t2",
+      "trial_index": 1,
+      "passed": true,
+      "failed_invariants": [],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "out_of_stock",
+          "observed_stock": 0
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            0
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 81.363,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.8495967,
+          "duration_ms": 0.236,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.8514216,
+          "duration_ms": 1.776,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.852158,
+          "duration_ms": 0.668,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.853455,
+          "duration_ms": 1.243,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.854258,
+          "duration_ms": 0.754,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.8715355,
+          "duration_ms": 0.298,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.872762,
+          "duration_ms": 1.184,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              0
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.8730173,
+          "duration_ms": 0.23,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "serial_t2_t1",
+      "trial_index": 2,
+      "passed": true,
+      "failed_invariants": [],
+      "tx_outcomes": {
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T1_CustomerA": {
+          "outcome": "out_of_stock",
+          "observed_stock": 0
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            0
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 79.709,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.9643807,
+          "duration_ms": 0.277,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.9655964,
+          "duration_ms": 1.173,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.966114,
+          "duration_ms": 0.481,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.9670792,
+          "duration_ms": 0.93,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.9678326,
+          "duration_ms": 0.712,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.9862235,
+          "duration_ms": 0.328,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.9876573,
+          "duration_ms": 1.392,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              0
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064784.9879885,
+          "duration_ms": 0.29,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ],
+  "sync_concurrent_trials": [
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_synchronized",
+      "trial_index": 1,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_B"
+          ],
+          [
+            2,
+            1,
+            "Customer_A"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.167,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.0798883,
+          "duration_ms": 0.325,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.0810819,
+          "duration_ms": 1.153,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.0824428,
+          "duration_ms": 0.315,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.0836933,
+          "duration_ms": 1.21,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.0843387,
+          "duration_ms": 0.578,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.0853028,
+          "duration_ms": 0.936,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.086035,
+          "duration_ms": 0.702,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.08639,
+          "duration_ms": 2.526,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.0875707,
+          "duration_ms": 1.144,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.0884604,
+          "duration_ms": 0.855,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_synchronized",
+      "trial_index": 2,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 67.338,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.1807482,
+          "duration_ms": 0.32,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.1811023,
+          "duration_ms": 0.477,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.1820817,
+          "duration_ms": 1.24,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.182308,
+          "duration_ms": 1.161,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.1829772,
+          "duration_ms": 0.617,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.1841764,
+          "duration_ms": 1.133,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.1853347,
+          "duration_ms": 1.115,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.1858046,
+          "duration_ms": 3.367,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.1868374,
+          "duration_ms": 0.997,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.1879985,
+          "duration_ms": 1.126,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_synchronized",
+      "trial_index": 3,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_B"
+          ],
+          [
+            2,
+            1,
+            "Customer_A"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.746,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.2825685,
+          "duration_ms": 0.422,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.282719,
+          "duration_ms": 0.304,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.2839222,
+          "duration_ms": 1.168,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.28412,
+          "duration_ms": 1.516,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.2848136,
+          "duration_ms": 0.635,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.2858114,
+          "duration_ms": 0.959,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.286548,
+          "duration_ms": 0.709,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.2868917,
+          "duration_ms": 2.628,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.2880328,
+          "duration_ms": 1.077,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.2888498,
+          "duration_ms": 0.768,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_synchronized",
+      "trial_index": 4,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_B"
+          ],
+          [
+            2,
+            1,
+            "Customer_A"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.05,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.3807573,
+          "duration_ms": 0.341,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.3809109,
+          "duration_ms": 0.287,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.382065,
+          "duration_ms": 1.118,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.3822455,
+          "duration_ms": 1.447,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.3828135,
+          "duration_ms": 0.523,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.3837986,
+          "duration_ms": 0.952,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.3846326,
+          "duration_ms": 0.79,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.3851116,
+          "duration_ms": 2.747,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.3863797,
+          "duration_ms": 1.225,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.3872364,
+          "duration_ms": 0.799,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_synchronized",
+      "trial_index": 5,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.558,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.478534,
+          "duration_ms": 0.475,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.47905,
+          "duration_ms": 0.231,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.4798143,
+          "duration_ms": 1.219,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.4805083,
+          "duration_ms": 1.414,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.4811792,
+          "duration_ms": 0.494,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.4820833,
+          "duration_ms": 0.879,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.4827735,
+          "duration_ms": 0.663,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.4832346,
+          "duration_ms": 2.648,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.48411,
+          "duration_ms": 0.84,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.4847977,
+          "duration_ms": 0.661,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_synchronized",
+      "trial_index": 6,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_B"
+          ],
+          [
+            2,
+            1,
+            "Customer_A"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.173,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.5786948,
+          "duration_ms": 0.216,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.5798872,
+          "duration_ms": 1.153,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.5800936,
+          "duration_ms": 0.341,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.5813665,
+          "duration_ms": 1.239,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.5819776,
+          "duration_ms": 0.56,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.5829682,
+          "duration_ms": 0.966,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.583801,
+          "duration_ms": 0.799,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.584089,
+          "duration_ms": 2.599,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.5851102,
+          "duration_ms": 0.992,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.5861785,
+          "duration_ms": 1.031,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_synchronized",
+      "trial_index": 7,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_B"
+          ],
+          [
+            2,
+            1,
+            "Customer_A"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.329,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.6768467,
+          "duration_ms": 0.273,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.676971,
+          "duration_ms": 0.245,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.6780756,
+          "duration_ms": 1.2,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.678212,
+          "duration_ms": 1.22,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.6787457,
+          "duration_ms": 0.501,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.6796746,
+          "duration_ms": 0.905,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.680441,
+          "duration_ms": 0.733,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.6807394,
+          "duration_ms": 2.439,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.681692,
+          "duration_ms": 0.911,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.6825347,
+          "duration_ms": 0.795,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_synchronized",
+      "trial_index": 8,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.38,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.773961,
+          "duration_ms": 0.229,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.7743804,
+          "duration_ms": 0.218,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.7753088,
+          "duration_ms": 1.299,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.7754545,
+          "duration_ms": 1.052,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.7760594,
+          "duration_ms": 0.566,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.7771006,
+          "duration_ms": 1.001,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.777907,
+          "duration_ms": 0.77,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.7782824,
+          "duration_ms": 2.731,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.779408,
+          "duration_ms": 1.088,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.7801273,
+          "duration_ms": 0.686,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_synchronized",
+      "trial_index": 9,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.317,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.8703454,
+          "duration_ms": 0.421,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.870485,
+          "duration_ms": 0.284,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.87158,
+          "duration_ms": 1.183,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.871705,
+          "duration_ms": 1.199,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.8722873,
+          "duration_ms": 0.54,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.8732378,
+          "duration_ms": 0.916,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.8740263,
+          "duration_ms": 0.756,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.8744748,
+          "duration_ms": 2.627,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.8755229,
+          "duration_ms": 1.013,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.8764365,
+          "duration_ms": 0.878,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_synchronized",
+      "trial_index": 10,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_B"
+          ],
+          [
+            2,
+            1,
+            "Customer_A"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.571,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.9694219,
+          "duration_ms": 0.226,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.9706967,
+          "duration_ms": 1.237,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.9708357,
+          "duration_ms": 0.409,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.9719422,
+          "duration_ms": 1.075,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.9724848,
+          "duration_ms": 0.497,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.9734445,
+          "duration_ms": 0.932,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064785.9742162,
+          "duration_ms": 0.734,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.9746428,
+          "duration_ms": 2.568,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.975827,
+          "duration_ms": 1.137,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064785.9769742,
+          "duration_ms": 1.101,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ],
+  "free_concurrent_trials": [
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_free",
+      "trial_index": 1,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.505,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.066671,
+          "duration_ms": 0.228,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.0675392,
+          "duration_ms": 0.21,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.067813,
+          "duration_ms": 1.099,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.068296,
+          "duration_ms": 0.461,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.0685964,
+          "duration_ms": 1.031,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.069176,
+          "duration_ms": 0.859,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.0699754,
+          "duration_ms": 0.767,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.0704541,
+          "duration_ms": 1.821,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.0712893,
+          "duration_ms": 0.801,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.072059,
+          "duration_ms": 0.732,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_free",
+      "trial_index": 2,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.695,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.1641095,
+          "duration_ms": 0.436,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.1646798,
+          "duration_ms": 0.309,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.1654825,
+          "duration_ms": 1.319,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.1658685,
+          "duration_ms": 1.15,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.1661446,
+          "duration_ms": 0.633,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.167075,
+          "duration_ms": 0.904,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.1677902,
+          "duration_ms": 0.686,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.1681728,
+          "duration_ms": 2.265,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.169281,
+          "duration_ms": 1.072,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.170053,
+          "duration_ms": 0.736,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_free",
+      "trial_index": 3,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 61.653,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.2617817,
+          "duration_ms": 0.221,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.262656,
+          "duration_ms": 0.249,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.2629983,
+          "duration_ms": 1.178,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.2635658,
+          "duration_ms": 0.507,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.263745,
+          "duration_ms": 1.058,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.2644846,
+          "duration_ms": 0.896,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.265212,
+          "duration_ms": 0.7,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.2655966,
+          "duration_ms": 1.824,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.2665298,
+          "duration_ms": 0.901,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.2673178,
+          "duration_ms": 0.764,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_free",
+      "trial_index": 4,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_B"
+          ],
+          [
+            2,
+            1,
+            "Customer_A"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.767,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.3588564,
+          "duration_ms": 0.193,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.3590224,
+          "duration_ms": 0.235,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.3600745,
+          "duration_ms": 1.177,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.3603263,
+          "duration_ms": 1.284,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.3606083,
+          "duration_ms": 0.495,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.3615518,
+          "duration_ms": 0.919,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.362352,
+          "duration_ms": 0.767,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.3626397,
+          "duration_ms": 2.292,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.363654,
+          "duration_ms": 0.985,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.364741,
+          "duration_ms": 1.051,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_free",
+      "trial_index": 5,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.698,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.4599783,
+          "duration_ms": 0.325,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.4600947,
+          "duration_ms": 0.268,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.4612617,
+          "duration_ms": 1.237,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.4614253,
+          "duration_ms": 1.302,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.4618216,
+          "duration_ms": 0.528,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.4627676,
+          "duration_ms": 0.92,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.4634666,
+          "duration_ms": 0.671,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.463829,
+          "duration_ms": 2.382,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.464912,
+          "duration_ms": 1.054,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.4658515,
+          "duration_ms": 0.896,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_free",
+      "trial_index": 6,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.329,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.558044,
+          "duration_ms": 0.247,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.5585148,
+          "duration_ms": 0.281,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.5593145,
+          "duration_ms": 1.218,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.5596147,
+          "duration_ms": 1.074,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.559898,
+          "duration_ms": 0.552,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.560947,
+          "duration_ms": 1.014,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.5616655,
+          "duration_ms": 0.691,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.5620298,
+          "duration_ms": 2.381,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.5631802,
+          "duration_ms": 1.122,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.564116,
+          "duration_ms": 0.89,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_free",
+      "trial_index": 7,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_B"
+          ],
+          [
+            2,
+            1,
+            "Customer_A"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 61.762,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.6529171,
+          "duration_ms": 0.191,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.65337,
+          "duration_ms": 0.213,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.6546297,
+          "duration_ms": 1.236,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.6548867,
+          "duration_ms": 1.911,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.655256,
+          "duration_ms": 0.595,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.6562767,
+          "duration_ms": 0.997,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.6570158,
+          "duration_ms": 0.706,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.6573353,
+          "duration_ms": 2.414,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.658109,
+          "duration_ms": 0.742,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.6587784,
+          "duration_ms": 0.648,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_free",
+      "trial_index": 8,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.686,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.7486644,
+          "duration_ms": 0.217,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.749903,
+          "duration_ms": 1.198,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.7501085,
+          "duration_ms": 0.384,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.7504854,
+          "duration_ms": 0.551,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.7514935,
+          "duration_ms": 1.341,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.7516878,
+          "duration_ms": 1.178,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.7524555,
+          "duration_ms": 0.737,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.75281,
+          "duration_ms": 1.28,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.753834,
+          "duration_ms": 0.977,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.7551117,
+          "duration_ms": 1.231,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_free",
+      "trial_index": 9,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.975,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.8471134,
+          "duration_ms": 0.287,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.8473597,
+          "duration_ms": 0.38,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.8484619,
+          "duration_ms": 1.308,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.848607,
+          "duration_ms": 1.223,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.849303,
+          "duration_ms": 0.675,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.8503323,
+          "duration_ms": 1.008,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.851068,
+          "duration_ms": 0.711,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.8513787,
+          "duration_ms": 2.892,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.852309,
+          "duration_ms": 0.899,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.8531425,
+          "duration_ms": 0.812,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_inventory_overselling",
+      "mode": "concurrent_free",
+      "trial_index": 10,
+      "passed": false,
+      "failed_invariants": [
+        "stock_non_negative: expected stock >= 0, got Query result: False",
+        "orders_within_stock: expected orders_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_CustomerA": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        },
+        "T2_CustomerB": {
+          "outcome": "purchased",
+          "observed_stock": 1
+        }
+      },
+      "db_snapshot": {
+        "products": [
+          [
+            1,
+            "Limited GPU",
+            -1
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "Customer_A"
+          ],
+          [
+            2,
+            1,
+            "Customer_B"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.459,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.9439433,
+          "duration_ms": 0.306,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.9440808,
+          "duration_ms": 0.257,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.9452436,
+          "duration_ms": 1.267,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.9454458,
+          "duration_ms": 1.342,
+          "sql": "SELECT stock FROM products WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.9458249,
+          "duration_ms": 0.548,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.946803,
+          "duration_ms": 0.945,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_A"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_CustomerA",
+          "thread_name": "T1_CustomerA",
+          "timestamp": 1797064786.9475098,
+          "duration_ms": 0.68,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.9478383,
+          "duration_ms": 2.371,
+          "sql": "UPDATE products SET stock = stock - 1 WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.948811,
+          "duration_ms": 0.948,
+          "sql": "INSERT INTO orders (product_id, customer) VALUES (%s, %s);",
+          "params": [
+            1,
+            "Customer_B"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_CustomerB",
+          "thread_name": "T2_CustomerB",
+          "timestamp": 1797064786.9496806,
+          "duration_ms": 0.834,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ]
+}

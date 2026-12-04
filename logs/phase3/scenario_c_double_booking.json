@@ -1,0 +1,4264 @@
+{
+  "scenario_id": "scenario_c_double_booking",
+  "code": "C",
+  "title": "Double Booking",
+  "description": "Two users concurrently check seat #42, observe is_booked=FALSE, and both insert a booking.",
+  "initial_state": "seats(id=42, seat_label='A1', is_booked=FALSE); bookings empty",
+  "expected_outcome": "Only one reservation succeeds; bookings count for seat #42 must be 1.",
+  "counts": {
+    "serial_total": 2,
+    "serial_passed": 2,
+    "sync_concurrent_total": 10,
+    "sync_concurrent_failed": 10,
+    "free_concurrent_total": 10,
+    "free_concurrent_failed": 9
+  },
+  "serial_trials": [
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "serial_t1_t2",
+      "trial_index": 1,
+      "passed": true,
+      "failed_invariants": [],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "already_booked",
+          "observed_is_booked": true
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 79.204,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.306086,
+          "duration_ms": 0.247,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.3072274,
+          "duration_ms": 1.104,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.3081446,
+          "duration_ms": 0.894,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.3085651,
+          "duration_ms": 0.393,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.3092847,
+          "duration_ms": 0.688,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.3266747,
+          "duration_ms": 0.22,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.3278403,
+          "duration_ms": 1.138,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              true
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.3280845,
+          "duration_ms": 0.22,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "serial_t2_t1",
+      "trial_index": 2,
+      "passed": true,
+      "failed_invariants": [],
+      "tx_outcomes": {
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T1_PassengerA": {
+          "outcome": "already_booked",
+          "observed_is_booked": true
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 79.378,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.4203544,
+          "duration_ms": 0.29,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.4215517,
+          "duration_ms": 1.168,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.4225209,
+          "duration_ms": 0.937,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.422989,
+          "duration_ms": 0.436,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.4237015,
+          "duration_ms": 0.678,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.4431672,
+          "duration_ms": 0.288,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.444454,
+          "duration_ms": 1.257,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              true
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "MainThread",
+          "timestamp": 1797064789.4447322,
+          "duration_ms": 0.247,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ],
+  "sync_concurrent_trials": [
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_synchronized",
+      "trial_index": 1,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Bob"
+          ],
+          [
+            2,
+            42,
+            "Alice"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 67.324,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.5356908,
+          "duration_ms": 0.323,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.5365074,
+          "duration_ms": 0.224,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.537051,
+          "duration_ms": 1.318,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.537752,
+          "duration_ms": 1.206,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.539034,
+          "duration_ms": 1.217,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.5392585,
+          "duration_ms": 1.321,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.5396028,
+          "duration_ms": 0.523,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.540396,
+          "duration_ms": 0.756,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.5407677,
+          "duration_ms": 1.473,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.541659,
+          "duration_ms": 0.853,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_synchronized",
+      "trial_index": 2,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Bob"
+          ],
+          [
+            2,
+            42,
+            "Alice"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.206,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.638484,
+          "duration_ms": 0.377,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.6389596,
+          "duration_ms": 0.228,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.6398554,
+          "duration_ms": 1.338,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.6400676,
+          "duration_ms": 1.078,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.6410966,
+          "duration_ms": 0.981,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.6412609,
+          "duration_ms": 1.032,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.6415777,
+          "duration_ms": 0.452,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.6422796,
+          "duration_ms": 0.679,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.6426558,
+          "duration_ms": 1.363,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.6434498,
+          "duration_ms": 0.752,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_synchronized",
+      "trial_index": 3,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 66.278,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.738797,
+          "duration_ms": 0.334,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.7390323,
+          "duration_ms": 0.401,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.7402112,
+          "duration_ms": 1.134,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.7404099,
+          "duration_ms": 1.568,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.7415307,
+          "duration_ms": 0.962,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.7419798,
+          "duration_ms": 1.521,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.7421901,
+          "duration_ms": 0.63,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.7428956,
+          "duration_ms": 0.681,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.7433393,
+          "duration_ms": 1.306,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.7442641,
+          "duration_ms": 0.875,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_synchronized",
+      "trial_index": 4,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.48,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.8399794,
+          "duration_ms": 0.385,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.8402307,
+          "duration_ms": 0.442,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.8414292,
+          "duration_ms": 1.159,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.841664,
+          "duration_ms": 1.613,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.8428638,
+          "duration_ms": 1.141,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.843093,
+          "duration_ms": 1.248,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.8434315,
+          "duration_ms": 0.521,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.8442838,
+          "duration_ms": 0.822,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.8446274,
+          "duration_ms": 1.505,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.845324,
+          "duration_ms": 0.672,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_synchronized",
+      "trial_index": 5,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 67.562,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.9403522,
+          "duration_ms": 0.236,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.9418576,
+          "duration_ms": 1.462,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.9419694,
+          "duration_ms": 0.288,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.94327,
+          "duration_ms": 1.277,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.9445543,
+          "duration_ms": 1.231,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.9446828,
+          "duration_ms": 1.26,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.9450939,
+          "duration_ms": 0.502,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064789.9458163,
+          "duration_ms": 0.697,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.946108,
+          "duration_ms": 1.4,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064789.9468355,
+          "duration_ms": 0.703,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_synchronized",
+      "trial_index": 6,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Bob"
+          ],
+          [
+            2,
+            42,
+            "Alice"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.839,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.0399208,
+          "duration_ms": 0.182,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.0413167,
+          "duration_ms": 1.365,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.0419128,
+          "duration_ms": 0.307,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.0431137,
+          "duration_ms": 1.161,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.04409,
+          "duration_ms": 0.932,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.0443692,
+          "duration_ms": 1.122,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.0445657,
+          "duration_ms": 0.44,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.0452886,
+          "duration_ms": 0.699,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.0456219,
+          "duration_ms": 1.208,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.0464048,
+          "duration_ms": 0.742,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_synchronized",
+      "trial_index": 7,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.058,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.1417334,
+          "duration_ms": 0.165,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.1425552,
+          "duration_ms": 0.222,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.142951,
+          "duration_ms": 1.19,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.143787,
+          "duration_ms": 1.203,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.144816,
+          "duration_ms": 0.983,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.1449938,
+          "duration_ms": 1.066,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.1453261,
+          "duration_ms": 0.478,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.1460452,
+          "duration_ms": 0.695,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.146409,
+          "duration_ms": 1.365,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.1472468,
+          "duration_ms": 0.8,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_synchronized",
+      "trial_index": 8,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Bob"
+          ],
+          [
+            2,
+            42,
+            "Alice"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.817,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.2394216,
+          "duration_ms": 0.355,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.2399192,
+          "duration_ms": 0.242,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.2408965,
+          "duration_ms": 1.441,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.2411952,
+          "duration_ms": 1.235,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.2423704,
+          "duration_ms": 1.118,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.2425807,
+          "duration_ms": 1.215,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.242881,
+          "duration_ms": 0.477,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.243591,
+          "duration_ms": 0.686,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.2439692,
+          "duration_ms": 1.341,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.2447925,
+          "duration_ms": 0.766,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_synchronized",
+      "trial_index": 9,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Bob"
+          ],
+          [
+            2,
+            42,
+            "Alice"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.756,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.3361967,
+          "duration_ms": 0.223,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.3375587,
+          "duration_ms": 1.326,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.3377223,
+          "duration_ms": 0.389,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.3390207,
+          "duration_ms": 1.236,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.340047,
+          "duration_ms": 0.966,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.3402653,
+          "duration_ms": 1.076,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.34055,
+          "duration_ms": 0.471,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.3412175,
+          "duration_ms": 0.645,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.3415704,
+          "duration_ms": 1.257,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.3423967,
+          "duration_ms": 0.782,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_synchronized",
+      "trial_index": 10,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Bob"
+          ],
+          [
+            2,
+            42,
+            "Alice"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.586,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.4363093,
+          "duration_ms": 0.395,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.4364798,
+          "duration_ms": 0.351,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.4376755,
+          "duration_ms": 1.166,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.4379025,
+          "duration_ms": 1.558,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.439143,
+          "duration_ms": 1.053,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.4393518,
+          "duration_ms": 1.398,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.4396298,
+          "duration_ms": 0.457,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.4403348,
+          "duration_ms": 0.679,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.440616,
+          "duration_ms": 1.226,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.441362,
+          "duration_ms": 0.717,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ],
+  "free_concurrent_trials": [
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_free",
+      "trial_index": 1,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 61.44,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.5349617,
+          "duration_ms": 0.231,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.5354583,
+          "duration_ms": 0.248,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.5362506,
+          "duration_ms": 1.254,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.5366397,
+          "duration_ms": 1.146,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.5372748,
+          "duration_ms": 0.983,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.5374753,
+          "duration_ms": 0.81,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.5378702,
+          "duration_ms": 0.548,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.538617,
+          "duration_ms": 0.722,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.5390902,
+          "duration_ms": 1.591,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.5397694,
+          "duration_ms": 0.655,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_free",
+      "trial_index": 2,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.536,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.6345947,
+          "duration_ms": 0.266,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.6347241,
+          "duration_ms": 0.263,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.635906,
+          "duration_ms": 1.272,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.6361663,
+          "duration_ms": 1.408,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.6372306,
+          "duration_ms": 1.29,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.6374047,
+          "duration_ms": 1.192,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.6377635,
+          "duration_ms": 0.497,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.6385355,
+          "duration_ms": 0.742,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.638893,
+          "duration_ms": 1.451,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.6397293,
+          "duration_ms": 0.8,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_free",
+      "trial_index": 3,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 60.634,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.7298532,
+          "duration_ms": 0.239,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.7302911,
+          "duration_ms": 0.227,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.7311568,
+          "duration_ms": 1.266,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.7313163,
+          "duration_ms": 0.999,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.732218,
+          "duration_ms": 1.035,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.7323694,
+          "duration_ms": 1.028,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.7326853,
+          "duration_ms": 0.445,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.733398,
+          "duration_ms": 0.692,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.7338018,
+          "duration_ms": 1.41,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.734488,
+          "duration_ms": 0.663,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_free",
+      "trial_index": 4,
+      "passed": true,
+      "failed_invariants": [],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "already_booked",
+          "observed_is_booked": true
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.318,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.8260367,
+          "duration_ms": 0.321,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.8272305,
+          "duration_ms": 1.164,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.8282726,
+          "duration_ms": 1.011,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.8284225,
+          "duration_ms": 0.296,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.8287969,
+          "duration_ms": 0.494,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.8295002,
+          "duration_ms": 0.679,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.8299673,
+          "duration_ms": 1.512,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              true
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.8303246,
+          "duration_ms": 0.325,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_free",
+      "trial_index": 5,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.209,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.9269273,
+          "duration_ms": 0.249,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.9277265,
+          "duration_ms": 0.244,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.9282415,
+          "duration_ms": 1.279,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.928982,
+          "duration_ms": 1.219,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.9292724,
+          "duration_ms": 1.001,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.9298034,
+          "duration_ms": 0.497,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.9299734,
+          "duration_ms": 0.921,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064790.9306235,
+          "duration_ms": 0.785,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.9311094,
+          "duration_ms": 1.101,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064790.9319026,
+          "duration_ms": 0.753,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_free",
+      "trial_index": 6,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.824,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.0248783,
+          "duration_ms": 0.308,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.0253806,
+          "duration_ms": 0.211,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.0261703,
+          "duration_ms": 1.262,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.0266502,
+          "duration_ms": 1.236,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.0271747,
+          "duration_ms": 0.97,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.0275257,
+          "duration_ms": 0.841,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.0277045,
+          "duration_ms": 0.488,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.0284233,
+          "duration_ms": 0.695,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.028782,
+          "duration_ms": 1.219,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.0295863,
+          "duration_ms": 0.764,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_free",
+      "trial_index": 7,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 63.299,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.1282134,
+          "duration_ms": 0.317,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.1296751,
+          "duration_ms": 1.42,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.1302319,
+          "duration_ms": 0.317,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.1308663,
+          "duration_ms": 1.157,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.1314201,
+          "duration_ms": 1.147,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.131638,
+          "duration_ms": 0.731,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.132197,
+          "duration_ms": 0.747,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.1325703,
+          "duration_ms": 0.886,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.13293,
+          "duration_ms": 0.706,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.1336396,
+          "duration_ms": 0.686,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_free",
+      "trial_index": 8,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.036,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.2233565,
+          "duration_ms": 0.172,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.22464,
+          "duration_ms": 1.252,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.225208,
+          "duration_ms": 0.326,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.2256217,
+          "duration_ms": 0.948,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.2261589,
+          "duration_ms": 0.512,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.2264311,
+          "duration_ms": 1.186,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.226869,
+          "duration_ms": 0.68,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.2274628,
+          "duration_ms": 1.006,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.2280278,
+          "duration_ms": 0.535,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.2288446,
+          "duration_ms": 0.778,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_free",
+      "trial_index": 9,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Alice"
+          ],
+          [
+            2,
+            42,
+            "Bob"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 60.534,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.3209748,
+          "duration_ms": 0.223,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.3221896,
+          "duration_ms": 0.248,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.322459,
+          "duration_ms": 1.457,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.3233702,
+          "duration_ms": 1.143,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.3235464,
+          "duration_ms": 1.064,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.3242416,
+          "duration_ms": 0.838,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.3244185,
+          "duration_ms": 0.843,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.3253162,
+          "duration_ms": 0.861,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.3257568,
+          "duration_ms": 1.478,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.326498,
+          "duration_ms": 0.714,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_double_booking",
+      "mode": "concurrent_free",
+      "trial_index": 10,
+      "passed": false,
+      "failed_invariants": [
+        "single_booking_per_seat: expected bookings_count <= 1, got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_PassengerB": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        },
+        "T1_PassengerA": {
+          "outcome": "booked",
+          "observed_is_booked": false
+        }
+      },
+      "db_snapshot": {
+        "seats": [
+          [
+            42,
+            "A1",
+            true
+          ]
+        ],
+        "bookings": [
+          [
+            1,
+            42,
+            "Bob"
+          ],
+          [
+            2,
+            42,
+            "Alice"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 62.87,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.41505,
+          "duration_ms": 0.428,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.4151964,
+          "duration_ms": 0.303,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.4163697,
+          "duration_ms": 1.28,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.416539,
+          "duration_ms": 1.32,
+          "sql": "SELECT is_booked FROM seats WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              false
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.417359,
+          "duration_ms": 0.953,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Bob"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.4175463,
+          "duration_ms": 0.983,
+          "sql": "INSERT INTO bookings (seat_id, passenger) VALUES (%s, %s);",
+          "params": [
+            42,
+            "Alice"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.4178486,
+          "duration_ms": 0.453,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_PassengerB",
+          "thread_name": "T2_PassengerB",
+          "timestamp": 1797064791.4185612,
+          "duration_ms": 0.689,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.4189575,
+          "duration_ms": 1.38,
+          "sql": "UPDATE seats SET is_booked = TRUE WHERE id = 42;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_PassengerA",
+          "thread_name": "T1_PassengerA",
+          "timestamp": 1797064791.4197621,
+          "duration_ms": 0.744,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ]
+}

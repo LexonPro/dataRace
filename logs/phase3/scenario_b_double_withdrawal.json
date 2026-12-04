@@ -1,0 +1,4512 @@
+{
+  "scenario_id": "scenario_b_double_withdrawal",
+  "code": "B",
+  "title": "Double Withdrawal",
+  "description": "Two concurrent $60 withdrawal requests read balance=$100 and both pass the balance check.",
+  "initial_state": "accounts(id=1, owner='Alice', balance=100); withdrawals empty",
+  "expected_outcome": "At most one $60 withdrawal succeeds; final balance is $40 matching the ledger.",
+  "counts": {
+    "serial_total": 2,
+    "serial_passed": 2,
+    "sync_concurrent_total": 10,
+    "sync_concurrent_failed": 10,
+    "free_concurrent_total": 10,
+    "free_concurrent_failed": 10
+  },
+  "serial_trials": [
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "serial_t1_t2",
+      "trial_index": 1,
+      "passed": true,
+      "failed_invariants": [],
+      "tx_outcomes": {
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T2_WithdrawWeb": {
+          "outcome": "insufficient_funds",
+          "observed_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 82.989,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.049969,
+          "duration_ms": 0.302,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.0512557,
+          "duration_ms": 1.226,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.0518632,
+          "duration_ms": 0.577,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.052819,
+          "duration_ms": 0.924,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.053674,
+          "duration_ms": 0.813,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.073019,
+          "duration_ms": 0.291,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.074536,
+          "duration_ms": 1.475,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              40
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.07487,
+          "duration_ms": 0.288,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "serial_t2_t1",
+      "trial_index": 2,
+      "passed": true,
+      "failed_invariants": [],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "insufficient_funds",
+          "observed_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 79.479,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.1664104,
+          "duration_ms": 0.231,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.1679587,
+          "duration_ms": 1.507,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.168764,
+          "duration_ms": 0.76,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.1698284,
+          "duration_ms": 1.027,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.1706645,
+          "duration_ms": 0.793,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.1885889,
+          "duration_ms": 0.305,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.1898804,
+          "duration_ms": 1.246,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              40
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "MainThread",
+          "timestamp": 1797064787.1901715,
+          "duration_ms": 0.252,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ],
+  "sync_concurrent_trials": [
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_synchronized",
+      "trial_index": 1,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 66.67,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.2843907,
+          "duration_ms": 0.233,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.285288,
+          "duration_ms": 0.33,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.2856817,
+          "duration_ms": 1.261,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.2865613,
+          "duration_ms": 1.243,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.2873757,
+          "duration_ms": 0.617,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.2883801,
+          "duration_ms": 0.965,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.2892315,
+          "duration_ms": 0.825,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.2895882,
+          "duration_ms": 2.97,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.2905738,
+          "duration_ms": 0.935,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.2912655,
+          "duration_ms": 0.664,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_synchronized",
+      "trial_index": 2,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 67.461,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.3844411,
+          "duration_ms": 0.242,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.3856056,
+          "duration_ms": 1.137,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.3861845,
+          "duration_ms": 0.312,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.3873804,
+          "duration_ms": 1.159,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.3880875,
+          "duration_ms": 0.654,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.3889709,
+          "duration_ms": 0.854,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.3896859,
+          "duration_ms": 0.689,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.3900628,
+          "duration_ms": 2.511,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.3908126,
+          "duration_ms": 0.71,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.3915443,
+          "duration_ms": 0.705,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_synchronized",
+      "trial_index": 3,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.411,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.4856563,
+          "duration_ms": 0.312,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.4865434,
+          "duration_ms": 0.22,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.486931,
+          "duration_ms": 1.232,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.4878886,
+          "duration_ms": 1.314,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.4887953,
+          "duration_ms": 0.84,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.4900665,
+          "duration_ms": 1.22,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.4908702,
+          "duration_ms": 0.758,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.4912755,
+          "duration_ms": 3.16,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.4921196,
+          "duration_ms": 0.804,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.4929187,
+          "duration_ms": 0.758,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_synchronized",
+      "trial_index": 4,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.435,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.584371,
+          "duration_ms": 0.246,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.585886,
+          "duration_ms": 0.248,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.5861053,
+          "duration_ms": 1.684,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.5870745,
+          "duration_ms": 1.161,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.5877395,
+          "duration_ms": 0.628,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.5886352,
+          "duration_ms": 0.873,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.5893166,
+          "duration_ms": 0.66,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.5896199,
+          "duration_ms": 2.416,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.5906765,
+          "duration_ms": 1.019,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.5915213,
+          "duration_ms": 0.799,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_synchronized",
+      "trial_index": 5,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.094,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.6857817,
+          "duration_ms": 0.315,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.685981,
+          "duration_ms": 0.352,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.6869905,
+          "duration_ms": 1.168,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.687157,
+          "duration_ms": 1.128,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.6878896,
+          "duration_ms": 0.676,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.6888728,
+          "duration_ms": 0.942,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.6896856,
+          "duration_ms": 0.772,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.6901278,
+          "duration_ms": 2.79,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.6909556,
+          "duration_ms": 0.789,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.6917264,
+          "duration_ms": 0.749,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_synchronized",
+      "trial_index": 6,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "ATM"
+          ],
+          [
+            2,
+            1,
+            60,
+            "Web"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.441,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.7843943,
+          "duration_ms": 0.239,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.7849128,
+          "duration_ms": 0.351,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.7855911,
+          "duration_ms": 1.168,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.785982,
+          "duration_ms": 1.032,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.7866364,
+          "duration_ms": 0.595,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.787539,
+          "duration_ms": 0.87,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.7882524,
+          "duration_ms": 0.682,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.788684,
+          "duration_ms": 2.539,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.7897508,
+          "duration_ms": 1.021,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.790585,
+          "duration_ms": 0.797,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_synchronized",
+      "trial_index": 7,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 69.064,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.882363,
+          "duration_ms": 0.395,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.8824964,
+          "duration_ms": 0.286,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.8837364,
+          "duration_ms": 1.21,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.8838959,
+          "duration_ms": 1.501,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.8848002,
+          "duration_ms": 0.716,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.8856928,
+          "duration_ms": 0.862,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.886389,
+          "duration_ms": 0.67,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.8867447,
+          "duration_ms": 2.798,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.8877785,
+          "duration_ms": 0.994,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.8885581,
+          "duration_ms": 0.739,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_synchronized",
+      "trial_index": 8,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 67.819,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.9867167,
+          "duration_ms": 0.349,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.9868882,
+          "duration_ms": 0.327,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.9879568,
+          "duration_ms": 1.201,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.9881117,
+          "duration_ms": 1.184,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.9888127,
+          "duration_ms": 0.654,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.9897087,
+          "duration_ms": 0.866,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064787.9904242,
+          "duration_ms": 0.689,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.9907558,
+          "duration_ms": 2.496,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.991796,
+          "duration_ms": 0.997,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064787.992587,
+          "duration_ms": 0.75,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_synchronized",
+      "trial_index": 9,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.673,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.089182,
+          "duration_ms": 0.353,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.089354,
+          "duration_ms": 0.325,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.0905886,
+          "duration_ms": 1.369,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.0907233,
+          "duration_ms": 1.338,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.0915341,
+          "duration_ms": 0.774,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.0924315,
+          "duration_ms": 0.869,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.093147,
+          "duration_ms": 0.686,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.0934837,
+          "duration_ms": 2.615,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.094673,
+          "duration_ms": 1.151,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.0954328,
+          "duration_ms": 0.724,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_synchronized",
+      "trial_index": 10,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "ATM"
+          ],
+          [
+            2,
+            1,
+            60,
+            "Web"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 66.411,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.1907651,
+          "duration_ms": 0.306,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.1919665,
+          "duration_ms": 1.159,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.192072,
+          "duration_ms": 0.384,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.1933942,
+          "duration_ms": 1.301,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.1942656,
+          "duration_ms": 0.757,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.1954465,
+          "duration_ms": 1.134,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.1962345,
+          "duration_ms": 0.758,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.1965752,
+          "duration_ms": 3.147,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.1977463,
+          "duration_ms": 1.146,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.1986055,
+          "duration_ms": 0.831,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ],
+  "free_concurrent_trials": [
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_free",
+      "trial_index": 1,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.815,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.2930365,
+          "duration_ms": 0.464,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.2931938,
+          "duration_ms": 0.345,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.2944078,
+          "duration_ms": 1.192,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.2945883,
+          "duration_ms": 1.505,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.2950423,
+          "duration_ms": 0.607,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.2959516,
+          "duration_ms": 0.881,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.2966652,
+          "duration_ms": 0.687,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.2969527,
+          "duration_ms": 2.343,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.2979774,
+          "duration_ms": 0.992,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.2988436,
+          "duration_ms": 0.804,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_free",
+      "trial_index": 2,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "ATM"
+          ],
+          [
+            2,
+            1,
+            60,
+            "Web"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 66.692,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.3913703,
+          "duration_ms": 0.245,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.3921978,
+          "duration_ms": 0.233,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.392776,
+          "duration_ms": 1.369,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.3935418,
+          "duration_ms": 0.718,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.3938344,
+          "duration_ms": 1.597,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.3947444,
+          "duration_ms": 1.146,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.3955843,
+          "duration_ms": 0.794,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.3960762,
+          "duration_ms": 2.192,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.3969407,
+          "duration_ms": 0.829,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.3977575,
+          "duration_ms": 0.782,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_free",
+      "trial_index": 3,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "ATM"
+          ],
+          [
+            2,
+            1,
+            60,
+            "Web"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.658,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.496682,
+          "duration_ms": 0.278,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.497943,
+          "duration_ms": 1.218,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.4985802,
+          "duration_ms": 0.33,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.4988117,
+          "duration_ms": 0.827,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.4998217,
+          "duration_ms": 0.968,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.5001113,
+          "duration_ms": 1.488,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.5005956,
+          "duration_ms": 0.734,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.5009453,
+          "duration_ms": 0.801,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.5016718,
+          "duration_ms": 0.693,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.5024643,
+          "duration_ms": 0.76,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_free",
+      "trial_index": 4,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "ATM"
+          ],
+          [
+            2,
+            1,
+            60,
+            "Web"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.041,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.5988276,
+          "duration_ms": 0.278,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.5998566,
+          "duration_ms": 0.343,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.6000717,
+          "duration_ms": 1.213,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.6006536,
+          "duration_ms": 0.554,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.6011965,
+          "duration_ms": 1.296,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.601532,
+          "duration_ms": 0.853,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.6022313,
+          "duration_ms": 0.671,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.602587,
+          "duration_ms": 1.341,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.6036,
+          "duration_ms": 0.962,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.6044967,
+          "duration_ms": 0.847,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_free",
+      "trial_index": 5,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "ATM"
+          ],
+          [
+            2,
+            1,
+            60,
+            "Web"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.165,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.6974356,
+          "duration_ms": 0.197,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.6981301,
+          "duration_ms": 0.228,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.6987517,
+          "duration_ms": 1.286,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.6994946,
+          "duration_ms": 0.711,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.6996617,
+          "duration_ms": 1.511,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.7005737,
+          "duration_ms": 1.054,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.701314,
+          "duration_ms": 0.719,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.7016537,
+          "duration_ms": 1.967,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.7025068,
+          "duration_ms": 0.813,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.7033553,
+          "duration_ms": 0.813,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_free",
+      "trial_index": 6,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "ATM"
+          ],
+          [
+            2,
+            1,
+            60,
+            "Web"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 68.163,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.7982395,
+          "duration_ms": 0.307,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.798988,
+          "duration_ms": 0.217,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.7995658,
+          "duration_ms": 1.293,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.8000572,
+          "duration_ms": 1.018,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.8002272,
+          "duration_ms": 0.633,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.8013303,
+          "duration_ms": 1.078,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.802362,
+          "duration_ms": 0.985,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.8028364,
+          "duration_ms": 2.751,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.8035946,
+          "duration_ms": 0.724,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.8043776,
+          "duration_ms": 0.743,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_free",
+      "trial_index": 7,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 64.4,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.8994398,
+          "duration_ms": 0.233,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.8999708,
+          "duration_ms": 0.326,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.900603,
+          "duration_ms": 1.123,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.9013207,
+          "duration_ms": 0.667,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.9015439,
+          "duration_ms": 1.514,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.9022677,
+          "duration_ms": 0.896,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064788.9030766,
+          "duration_ms": 0.766,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.9033804,
+          "duration_ms": 1.813,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.9042895,
+          "duration_ms": 0.883,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.9050477,
+          "duration_ms": 0.729,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_free",
+      "trial_index": 8,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "ATM"
+          ],
+          [
+            2,
+            1,
+            60,
+            "Web"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 60.792,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.998654,
+          "duration_ms": 0.223,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064788.9998424,
+          "duration_ms": 1.155,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.0003772,
+          "duration_ms": 0.295,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.0005724,
+          "duration_ms": 0.694,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.0015461,
+          "duration_ms": 1.142,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.001692,
+          "duration_ms": 1.086,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.00245,
+          "duration_ms": 0.729,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.0027473,
+          "duration_ms": 1.173,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.003631,
+          "duration_ms": 0.854,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.004515,
+          "duration_ms": 0.852,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_free",
+      "trial_index": 9,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "Web"
+          ],
+          [
+            2,
+            1,
+            60,
+            "ATM"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 66.242,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.0968773,
+          "duration_ms": 0.355,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.0970702,
+          "duration_ms": 0.355,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.0983117,
+          "duration_ms": 1.212,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.0985966,
+          "duration_ms": 1.671,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.0989218,
+          "duration_ms": 0.581,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.099809,
+          "duration_ms": 0.855,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.1005828,
+          "duration_ms": 0.742,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.101092,
+          "duration_ms": 2.448,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.102185,
+          "duration_ms": 1.038,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.1030805,
+          "duration_ms": 0.852,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_double_withdrawal",
+      "mode": "concurrent_free",
+      "trial_index": 10,
+      "passed": false,
+      "failed_invariants": [
+        "ledger_balance_consistent: expected balance == 100 - sum(withdrawals), got Query result: False"
+      ],
+      "tx_outcomes": {
+        "T1_WithdrawATM": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        },
+        "T2_WithdrawWeb": {
+          "outcome": "withdrawn",
+          "observed_balance": 100,
+          "new_balance": 40
+        }
+      },
+      "db_snapshot": {
+        "accounts": [
+          [
+            1,
+            "Alice",
+            40
+          ]
+        ],
+        "withdrawals": [
+          [
+            1,
+            1,
+            60,
+            "ATM"
+          ],
+          [
+            2,
+            1,
+            60,
+            "Web"
+          ]
+        ]
+      },
+      "errors": [],
+      "duration_ms": 65.151,
+      "sql_trace": [
+        {
+          "seq": 1,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.1954076,
+          "duration_ms": 0.351,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 2,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.195551,
+          "duration_ms": 0.261,
+          "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 3,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.1967068,
+          "duration_ms": 1.271,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 4,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.196894,
+          "duration_ms": 1.321,
+          "sql": "SELECT balance FROM accounts WHERE id = 1;",
+          "params": [],
+          "rowcount": 1,
+          "rows": [
+            [
+              100
+            ]
+          ],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 5,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.1973515,
+          "duration_ms": 0.605,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 6,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.1983218,
+          "duration_ms": 0.931,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "ATM"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 7,
+          "tx_id": "T1_WithdrawATM",
+          "thread_name": "T1_WithdrawATM",
+          "timestamp": 1797064789.1990533,
+          "duration_ms": 0.693,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 8,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.1994638,
+          "duration_ms": 2.542,
+          "sql": "UPDATE accounts SET balance = %s WHERE id = 1;",
+          "params": [
+            40
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 9,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.2004836,
+          "duration_ms": 0.977,
+          "sql": "INSERT INTO withdrawals (account_id, amount, channel) VALUES (%s, %s, %s);",
+          "params": [
+            1,
+            60,
+            "Web"
+          ],
+          "rowcount": 1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "seq": 10,
+          "tx_id": "T2_WithdrawWeb",
+          "thread_name": "T2_WithdrawWeb",
+          "timestamp": 1797064789.2013671,
+          "duration_ms": 0.839,
+          "sql": "COMMIT;",
+          "params": [],
+          "rowcount": -1,
+          "rows": [],
+          "status": "OK",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  ]
+}
