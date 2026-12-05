@@ -50,12 +50,19 @@ class Operation:
     op_type: OpType
     table: Optional[str] = None
     columns: List[str] = field(default_factory=list)
-    keys: List[str] = field(default_factory=list)  # e.g., ["users:42", "balance"]
+    keys: List[str] = field(default_factory=list)  # e.g., ["accounts:id=1"]
     sql: str = ""
     params: Dict[str, Any] = field(default_factory=dict)
     timestamp: float = field(default_factory=time.time)
     line_number: Optional[int] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
+    seq: int = 0
+    duration_ms: float = 0.0
+    rowcount: Optional[int] = None
+    rows_preview: List[Any] = field(default_factory=list)
+    status: str = "PENDING"  # PENDING, OK, ERROR
+    error_code: Optional[str] = None
+    error_message: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -68,7 +75,14 @@ class Operation:
             "sql": self.sql,
             "params": self.params,
             "timestamp": self.timestamp,
-            "metadata": self.metadata
+            "metadata": self.metadata,
+            "seq": self.seq,
+            "duration_ms": self.duration_ms,
+            "rowcount": self.rowcount,
+            "rows_preview": self.rows_preview,
+            "status": self.status,
+            "error_code": self.error_code,
+            "error_message": self.error_message,
         }
 
 
@@ -78,7 +92,7 @@ class Transaction:
     name: str = ""
     isolation_level: IsolationLevel = IsolationLevel.READ_COMMITTED
     operations: List[Operation] = field(default_factory=list)
-    status: str = "PENDING"  # PENDING, COMMITTED, ABORTED
+    status: str = "PENDING"  # PENDING, ACTIVE, COMMITTED, ABORTED
     start_time: float = 0.0
     end_time: float = 0.0
 
@@ -87,6 +101,14 @@ class Transaction:
         keys = set()
         for op in self.operations:
             if op.op_type == OpType.READ:
+                keys.update(op.keys)
+        return keys
+
+    @property
+    def lock_set(self) -> Set[str]:
+        keys = set()
+        for op in self.operations:
+            if op.op_type == OpType.LOCK:
                 keys.update(op.keys)
         return keys
 
@@ -106,7 +128,8 @@ class Transaction:
             "operations": [op.to_dict() for op in self.operations],
             "status": self.status,
             "read_set": list(self.read_set),
-            "write_set": list(self.write_set)
+            "lock_set": list(self.lock_set),
+            "write_set": list(self.write_set),
         }
 
 

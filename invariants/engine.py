@@ -3,8 +3,8 @@ Declarative Invariant Engine for DataRace.
 Evaluates domain constraints across SQL tables and Python application state.
 """
 
-from typing import Callable, Dict, List, Optional, Tuple, Any
-import sqlite3
+from decimal import Decimal
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 
 class Invariant:
@@ -35,8 +35,10 @@ class Invariant:
                 if row is None:
                     return False, self.expected, "No rows returned"
                 res_val = row[0]
-                # If sql_check returns a boolean or count, evaluate truthiness
-                passed = bool(res_val) if isinstance(res_val, (bool, int)) else (res_val is not None)
+                if isinstance(res_val, (bool, int, float, Decimal)):
+                    passed = bool(res_val)
+                else:
+                    passed = res_val is not None
                 return passed, self.expected, f"Query result: {res_val}"
             except Exception as e:
                 return False, self.expected, f"SQL error evaluating invariant: {e}"
@@ -78,3 +80,11 @@ class InvariantEngine:
             passed, exp, act = inv.evaluate(db_connection=db_connection, app_state=app_state)
             results.append((name, passed, exp, act))
         return results
+
+    def check_failed(self, db_connection=None, app_state=None) -> List[str]:
+        """Runs all invariants and returns formatted descriptions of failures only."""
+        failed: List[str] = []
+        for name, passed, exp, act in self.check_all(db_connection=db_connection, app_state=app_state):
+            if not passed:
+                failed.append(f"{name} (Expected: {exp}, Got: {act})")
+        return failed
