@@ -19,3 +19,10 @@ All notable changes to this extension of [Sivasakthi-Vengatesan/Datarace](https:
 - Added `pg_env/` (`config.py`, `db.py`, `scenarios.py`, `runner.py`) with DB/schema isolation guards, live SQL trace recording, Scenarios A–D (Inventory Overselling, Double Withdrawal, Double Booking, Lost Update), and JSON/log output under `logs/phase3/`.
 - Added `tests/test_pg_scenarios.py` covering isolation guards, trace recording, and PostgreSQL integration assertions.
 
+### Phase 4A — PostgreSQL SQL Tracing, Transaction Association & Invariant Precision
+- Extended `Operation` and `Transaction` in `core/models.py` with execution sequence (`seq`), duration, `rowcount`, `rows_preview`, `status`, `error_code` (`SQLSTATE`), `error_message`, and `Transaction.lock_set`.
+- Upgraded `SQLParser` (`tracer/sql_parser.py`) to handle PostgreSQL placeholders (`%s`, `%(name)s`, `$1`), positional `?` offsets across `SET`/`WHERE`/`VALUES`, CTEs (`WITH ...`), `JOIN` aliases, `SELECT ... FOR UPDATE`, `INSERT` entity keys, `extract_isolation_level`, and `is_atomic_relative_update`.
+- Enhanced `Tracer` (`tracer/tracer.py`) and `attach_sqlalchemy_tracer` (`tracer/orm_hooks.py`) to capture global sequence order, read rows, rowcounts, isolation levels, and SQL errors; added a `tracer` bridge to `TracedConnection` in `pg_env/db.py`.
+- Fixed `Invariant.evaluate` (`invariants/engine.py`) handling of `float`/`Decimal` zero values and added `InvariantEngine.check_failed`.
+- Added unit and live PostgreSQL tracer tests in `tests/test_tracer.py`.
+

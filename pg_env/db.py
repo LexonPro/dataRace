@@ -16,6 +16,7 @@ except ImportError:  # pragma: no cover - surfaced clearly on runtime checks
 
 from datarace.core.models import IsolationLevel
 from datarace.pg_env.config import PostgresTestConfig, validate_isolated_target
+from datarace.tracer.tracer import Tracer
 
 
 @dataclass
@@ -94,13 +95,22 @@ class TracedConnection:
         tx_id: str,
         schema: str,
         recorder: TraceRecorder,
+        tracer: Optional[Tracer] = None,
     ):
         self.conn = conn
         self.tx_id = tx_id
         self.schema = schema
         self.recorder = recorder
+        self.tracer = tracer
 
     def begin(self, isolation: IsolationLevel = IsolationLevel.READ_COMMITTED) -> None:
+        if self.tracer is not None:
+            self.tracer.start_transaction(
+                tx_id=self.tx_id,
+                name=self.tx_id,
+                isolation_level=isolation,
+                emit_begin=False,
+            )
         self.execute(f"BEGIN ISOLATION LEVEL {isolation.value};")
 
     def commit(self) -> None:
