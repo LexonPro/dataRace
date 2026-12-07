@@ -34,6 +34,7 @@ class DependencyType(str, Enum):
 
 class AnomalyType(str, Enum):
     LOST_UPDATE = "LOST_UPDATE"                # G0 / P4
+    INVENTORY_OVERSELLING = "INVENTORY_OVERSELLING"
     DIRTY_READ = "DIRTY_READ"                  # G1a / P1
     NON_REPEATABLE_READ = "NON_REPEATABLE_READ"  # P2
     INCONSISTENT_READ = "INCONSISTENT_READ"    # G1c
