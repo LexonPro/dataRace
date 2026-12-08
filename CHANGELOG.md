@@ -26,3 +26,9 @@ All notable changes to this extension of [Sivasakthi-Vengatesan/Datarace](https:
 - Fixed `Invariant.evaluate` (`invariants/engine.py`) handling of `float`/`Decimal` zero values and added `InvariantEngine.check_failed`.
 - Added unit and live PostgreSQL tracer tests in `tests/test_tracer.py`.
 
+### Phase 4B — Observed-Order Conflict Detection & False-Positive Elimination
+- Added `AnomalyType.INVENTORY_OVERSELLING` to `core/models.py`.
+- Extended `ConflictGraph` (`analyzer/conflict_graph.py`) with `mode="auto" | "static" | "observed"` so static planning mode stays preserved for `DPOScheduler` while observed traces respect execution order (`seq`), commit visibility, `REPEATABLE READ`/`SERIALIZABLE` snapshots, `ABORTED` rollbacks, `rowcount == 0` no-ops, and `SELECT ... FOR UPDATE` (`OpType.LOCK`) serialization.
+- Added `ObservedConflictDetector`, `PotentialConflict`, `ConfirmedAnomaly`, and `ConflictAnalysisResult` in `analyzer/observed_detector.py` to distinguish potential/prevented conflicts from confirmed lost updates and inventory overselling with human-readable explanations and evidence.
+- Added comprehensive unit and live PostgreSQL tests in `tests/test_observed_conflict_detection.py`.
+
