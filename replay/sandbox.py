@@ -49,13 +49,15 @@ class ReplaySandbox:
         else:
             db_uri = db_path
 
-        init_conn = sqlite3.connect(db_uri, uri=is_shared_uri, check_same_thread=False, autocommit=True)
+        init_conn = sqlite3.connect(db_uri, uri=is_shared_uri, check_same_thread=False, isolation_level=None)
         try:
             self.setup_fn(init_conn)
         finally:
             pass
 
         thread_errors = []
+        sql_errors = []
+        errors_lock = threading.Lock()
         threads = []
 
         # Precompute the assigned schedule step indices for each transaction
@@ -92,14 +94,21 @@ class ReplaySandbox:
                         elif op.sql:
                             cursor.execute(op.sql, op.params or {})
                     except Exception as sql_err:
-                        pass  # Record lock/conflict errors if any
+                        with errors_lock:
+                            sql_errors.append({
+                                "tx_id": tx_id,
+                                "op_id": op.op_id,
+                                "sql": op.sql,
+                                "error": str(sql_err),
+                            })
 
                     # Notify scheduler that step is complete
-                    controller.mark_step_done(tx_id, op_idx)
+                    controller.mark_step_done(tx_id, op_idx, expected_step_idx=global_step_idx)
 
                 conn.close()
             except Exception as e:
-                thread_errors.append((tx_id, str(e)))
+                with errors_lock:
+                    thread_errors.append((tx_id, str(e)))
                 controller.abort()
 
         # Launch worker thread for each transaction that has steps in the schedule
@@ -131,6 +140,7 @@ class ReplaySandbox:
             "completed": controller.completed,
             "aborted": controller.aborted,
             "errors": thread_errors,
+            "sql_errors": sql_errors,
             "invariant_results": inv_results
         }
         return has_anomaly, failed_invariants, metadata
