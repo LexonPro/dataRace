@@ -32,3 +32,11 @@ All notable changes to this extension of [Sivasakthi-Vengatesan/Datarace](https:
 - Added `ObservedConflictDetector`, `PotentialConflict`, `ConfirmedAnomaly`, and `ConflictAnalysisResult` in `analyzer/observed_detector.py` to distinguish potential/prevented conflicts from confirmed lost updates and inventory overselling with human-readable explanations and evidence.
 - Added comprehensive unit and live PostgreSQL tests in `tests/test_observed_conflict_detection.py`.
 
+### Phase 4C — Lock-Aware PostgreSQL Replay, Bounded DPOR & Sound Minimization
+- Added lock-wait deferral tracking to `BarrierController` (`replay/barrier_controller.py`) so PostgreSQL row locks do not deadlock the Python step barrier.
+- Updated `ReplaySandbox` (`replay/sandbox.py`) to surface `sql_errors` in metadata instead of swallowing them and replaced Python 3.12-only `autocommit=True` with `isolation_level=None`.
+- Added `PostgresReplaySandbox`, `WorkloadTransaction`, `WorkloadStep`, and `ReplayResult` in `replay/pg_sandbox.py` with `pg_stat_activity` lock monitoring, serial-baseline gating (`find_concurrency_bug`), and full `AnomalyReport` generation.
+- Updated `DPOScheduler` (`scheduler/dpor.py`) to enforce `max_preemptions` accurately and bound serial schedules for `n > 4`.
+- Upgraded `DeltaDebugger` (`reducer/delta_debugger.py`) to Zeller `ddmin` chunking with a concurrency-only oracle (preventing degenerate `BEGIN; COMMIT;` reductions on concurrent workloads).
+- Added unit and live PostgreSQL replay tests in `tests/test_pg_replay.py`.
+
