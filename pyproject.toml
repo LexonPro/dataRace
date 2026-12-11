@@ -37,6 +37,7 @@ packages = [
     "datarace.benchmarks",
     "datarace.cli",
     "datarace.pg_env",
+    "datarace.verifier",
 ]
 
 [tool.pytest.ini_options]

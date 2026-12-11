@@ -224,7 +224,12 @@ class PostgresReplaySandbox:
                 except Exception:
                     pass
 
-    def replay_schedule_detailed(self, schedule: Schedule) -> ReplayResult:
+    def replay_schedule_detailed(
+        self,
+        schedule: Schedule,
+        retry_on_40001: bool = False,
+        max_serialization_retries: int = 3,
+    ) -> ReplayResult:
         """Replays `schedule` against a clean isolated PostgreSQL schema and returns rich diagnostics."""
         t0 = time.perf_counter()
         self.harness.reset_schema(self.setup_sql)
@@ -318,6 +323,57 @@ class PostgresReplaySandbox:
 
         stop_monitor.set()
         monitor_thread.join(timeout=1.0)
+
+        # Optional application-level retry for transactions aborted with SQLSTATE 40001
+        if retry_on_40001:
+            aborted_40001_txs = [
+                err["tx_id"] for err in sql_errors if err.get("sqlstate") == "40001"
+            ]
+            for base_tx_id in aborted_40001_txs:
+                wl = self.workloads.get(base_tx_id)
+                if wl is None:
+                    continue
+                for attempt in range(1, max_serialization_retries + 1):
+                    retry_tx_id = f"{base_tx_id}_retry_{attempt}"
+                    r_conn: Optional[TracedConnection] = None
+                    r_state: Dict[str, Any] = {}
+                    succeeded = False
+                    try:
+                        r_conn = self.harness.open_traced_connection(retry_tx_id, recorder, tracer=tracer)
+                        for step in wl.steps:
+                            if step.fn is not None:
+                                step.fn(r_conn, r_state)
+                            elif step.op_type == OpType.BEGIN:
+                                r_conn.begin(wl.isolation_level)
+                            elif step.op_type == OpType.COMMIT:
+                                r_conn.commit()
+                            elif step.op_type == OpType.ABORT:
+                                r_conn.rollback()
+                        succeeded = True
+                        break
+                    except Exception as retry_exc:
+                        r_sqlstate = getattr(retry_exc, "sqlstate", None)
+                        sql_errors.append({
+                            "tx_id": retry_tx_id,
+                            "op_id": "retry",
+                            "sqlstate": r_sqlstate,
+                            "error": str(retry_exc).strip(),
+                        })
+                        try:
+                            if r_conn is not None:
+                                r_conn.rollback()
+                        except Exception:
+                            pass
+                        if r_sqlstate != "40001":
+                            break
+                    finally:
+                        if r_conn is not None:
+                            try:
+                                r_conn.close()
+                            except Exception:
+                                pass
+                if not succeeded:
+                    thread_errors.append((base_tx_id, "Exhausted serialization retries"))
 
         failed_invariants: List[str] = []
         snapshot: Dict[str, List[List[Any]]] = {}
