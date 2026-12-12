@@ -39,6 +39,7 @@ from datarace.scheduler.dpor import DPOScheduler
 from datarace.replay.sandbox import ReplaySandbox
 from datarace.reducer.delta_debugger import DeltaDebugger
 from datarace.benchmarks.suite import get_all_benchmarks
+from datarace.verifier.catalog import get_verification_scenarios, verify_scenario_by_id
 
 
 def format_box(title: str, content: List[str]) -> str:
@@ -185,6 +186,43 @@ def cmd_explore(args):
         print("\n3. Replay Result: No invariant violations triggered.")
 
 
+def cmd_verify(args):
+    scenarios = get_verification_scenarios()
+    target_ids = list(scenarios.keys()) if args.all or args.scenario_id == "all" else [args.scenario_id]
+    reports = []
+    for sid in target_ids:
+        if sid not in scenarios:
+            print(f"Error: Scenario '{sid}' not found. Available: {list(scenarios.keys())}")
+            return
+        comp = verify_scenario_by_id(sid)
+        reports.append(comp.to_dict())
+        if not args.json:
+            print("\n" + "=" * 80)
+            print(f" FIX VERIFICATION — {comp.title} ({comp.scenario_id})")
+            print("=" * 80)
+            v = comp.vulnerable
+            v_status = "FAILS CONCURRENTLY" if not v.invariants_hold else "HOLDS"
+            print(
+                f"  [VULNERABLE] {v.title.ljust(44)} -> {v_status} "
+                f"(serial_passed={v.serial_passed}, conc_fails={v.concurrent_failures}/{v.concurrent_schedules_tested}, "
+                f"anomalies={v.observed_anomalies}, snapshot={v.sample_snapshot})"
+            )
+            if comp.minimal_schedule:
+                print(f"    Minimal Counterexample: {len(comp.minimal_schedule.steps)} steps")
+            print("-" * 80)
+            for fx in comp.fixes:
+                f_status = "[INVARIANT HOLDS]" if fx.invariants_hold else "[INVARIANT BROKEN]"
+                extra = f" | sqlstates={fx.sqlstates_observed}" if fx.sqlstates_observed else ""
+                print(
+                    f"  [FIX] {fx.title.ljust(50)} -> {f_status} "
+                    f"(fails={fx.concurrent_failures}/{fx.concurrent_schedules_tested}, "
+                    f"locks={fx.lock_wait_events}{extra})"
+                )
+            print("=" * 80)
+    if args.json:
+        print(json.dumps(reports if len(reports) > 1 else reports[0], indent=2))
+
+
 def main():
     parser = argparse.ArgumentParser(description="DataRace — Database Concurrency Bug Discovery Engine")
     subparsers = parser.add_subparsers(dest="command")
@@ -196,12 +234,20 @@ def main():
     p_exp = subparsers.add_parser("explore", help="Explore conflict graphs and schedules for a specific case")
     p_exp.add_argument("benchmark_id", nargs="?", default="01_banking_lost_update", help="Benchmark ID to analyze")
 
+    # verify (PostgreSQL Phase 5)
+    p_ver = subparsers.add_parser("verify", help="Verify vulnerable vs fixed implementations on PostgreSQL")
+    p_ver.add_argument("scenario_id", nargs="?", default="scenario_d_lost_update", help="Scenario ID or 'all'")
+    p_ver.add_argument("--all", action="store_true", help="Verify all four canonical PostgreSQL scenarios")
+    p_ver.add_argument("--json", action="store_true", help="Output JSON verification report")
+
     args = parser.parse_args()
 
     if args.command == "benchmark":
         cmd_benchmark(args)
     elif args.command == "explore":
         cmd_explore(args)
+    elif args.command == "verify":
+        cmd_verify(args)
     else:
         # Default run benchmark
         cmd_benchmark(args)

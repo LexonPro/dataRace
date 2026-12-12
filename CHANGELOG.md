@@ -40,3 +40,8 @@ All notable changes to this extension of [Sivasakthi-Vengatesan/Datarace](https:
 - Upgraded `DeltaDebugger` (`reducer/delta_debugger.py`) to Zeller `ddmin` chunking with a concurrency-only oracle (preventing degenerate `BEGIN; COMMIT;` reductions on concurrent workloads).
 - Added unit and live PostgreSQL replay tests in `tests/test_pg_replay.py`.
 
+### Phase 5 — Side-by-Side Fix Verification Workflow
+- Added optional `retry_on_40001` handling to `PostgresReplaySandbox.replay_schedule_detailed` (`replay/pg_sandbox.py`) to test `REPEATABLE READ` and `SERIALIZABLE` fixes with application-level `SQLSTATE 40001` retry.
+- Created `verifier/fix_verifier.py` (`FixVerifier`, `FixCandidate`, `ImplementationRunResult`, `FixComparisonResult`) and `verifier/catalog.py` evaluating `SELECT ... FOR UPDATE`, atomic `UPDATE` statements, `UNIQUE` constraints (`SQLSTATE 23505`), and `REPEATABLE READ` / `SERIALIZABLE` isolation levels across Scenarios A–D.
+- Added `datarace verify <scenario_id|--all> [--json]` command to `cli/main.py` and registered `datarace.verifier` in `pyproject.toml`.
+- Added unit and live PostgreSQL fix-verification tests in `tests/test_fix_verifier.py`.
