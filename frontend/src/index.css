@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --dr-bg: #0B0F19;
+  --dr-sidebar: #101522;
+  --dr-surface: #151B29;
+  --dr-card: #171F2E;
+  --dr-border: #232D42;
+  --dr-border-strong: #32405C;
+  --dr-accent: #6366F1;
+  --dr-accent-hover: #5558E6;
+  --dr-success: #22C55E;
+  --dr-warning: #F59E0B;
+  --dr-error: #EF4444;
+  --dr-text-primary: #F8FAFC;
+  --dr-text-secondary: #94A3B8;
+  --dr-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --dr-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--dr-bg);
+    color: var(--dr-text-primary);
+    font-family: var(--dr-font-sans);
+    overflow-x: hidden;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--dr-font-mono);
+  }
+}
+
+/* Restrained custom scrollbars for wide timelines and tables */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2A354D #0B0F19;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #0B0F19;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #2A354D;
+  border-radius: 4px;
+  border: 2px solid #0B0F19;
+}
