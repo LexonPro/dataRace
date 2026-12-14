@@ -1,0 +1,243 @@
+import * as React from "react";
+import { useSearchParams } from "react-router-dom";
+import { ArrowRightLeft, CheckCircle2, XCircle } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { EmptyState } from "@/components/EmptyState";
+import { PageHeader } from "@/components/PageHeader";
+import { SQLCodeBlock } from "@/components/SQLCodeBlock";
+import {
+  DiffStatusBadge,
+  IsolationBadge,
+  RunResultBadge,
+  RunStatusBadge,
+} from "@/components/StatusBadge";
+import { dataraceService } from "@/services/dataraceService";
+import type { RunComparison, TestRun } from "@/types/datarace";
+import { formatDurationMs } from "@/lib/utils";
+
+export function RunComparisonPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [runs, setRuns] = React.useState<TestRun[]>([]);
+  const [comparison, setComparison] = React.useState<RunComparison | null>(null);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    void dataraceService
+      .listRuns()
+      .then((list) => setRuns(list))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const originalId = searchParams.get("original") ?? runs[0]?.runId ?? "run_001";
+  const matchedPair = runs.find(
+    (r) =>
+      r.isFixedVariant &&
+      r.runId !== originalId &&
+      r.testId === runs.find((o) => o.runId === originalId)?.testId
+  );
+  const fixedId =
+    searchParams.get("fixed") ?? matchedPair?.runId ?? runs[1]?.runId ?? "run_002";
+
+  React.useEffect(() => {
+    if (!originalId || !fixedId) return;
+    void dataraceService
+      .compareRuns(originalId, fixedId)
+      .then((res) => setComparison(res));
+  }, [originalId, fixedId]);
+
+  const updateSelection = (key: "original" | "fixed", val: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set(key, val);
+    setSearchParams(next);
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Run Comparison"
+        description="Compare an original vulnerable run side by side against a fixed transaction implementation."
+        isSampleData
+      />
+
+      {/* Pair selector */}
+      <Card>
+        <CardContent className="p-4 grid grid-cols-1 gap-4 md:grid-cols-11 items-end">
+          <div className="md:col-span-5 space-y-1.5">
+            <label className="text-xs font-medium text-[#94A3B8]">
+              Original Run (Baseline / Vulnerable)
+            </label>
+            <Select
+              value={originalId}
+              onValueChange={(v) => updateSelection("original", v)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {runs.map((r) => (
+                  <SelectItem key={`orig-${r.runId}`} value={r.runId}>
+                    {r.runId} — {r.testName} ({r.variantLabel})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="md:col-span-1 flex items-center justify-center pb-2 text-[#94A3B8]">
+            <ArrowRightLeft className="h-4 w-4" />
+          </div>
+
+          <div className="md:col-span-5 space-y-1.5">
+            <label className="text-xs font-medium text-[#94A3B8]">
+              Fixed Run (Candidate Remediation)
+            </label>
+            <Select
+              value={fixedId}
+              onValueChange={(v) => updateSelection("fixed", v)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {runs.map((r) => (
+                  <SelectItem key={`fix-${r.runId}`} value={r.runId}>
+                    {r.runId} — {r.testName} ({r.variantLabel})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {loading ? (
+        <div className="h-64 animate-pulse rounded-lg bg-[#171F2E]" />
+      ) : !comparison ? (
+        <EmptyState
+          title="Select two runs to compare"
+          description="Choose an original and fixed run above to inspect conflict resolution and SQL changes."
+        />
+      ) : (
+        <>
+          {/* Side-by-side Run Metrics */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {[
+              { label: "Original Run", run: comparison.originalRun },
+              { label: "Fixed Run", run: comparison.fixedRun },
+            ].map(({ label, run }) => (
+              <Card key={label}>
+                <CardHeader className="pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs uppercase tracking-wider text-[#94A3B8]">
+                      {label} · <span className="font-mono">{run.runId}</span>
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <RunStatusBadge status={run.status} />
+                      <RunResultBadge result={run.result} />
+                    </div>
+                  </div>
+                  <CardTitle className="text-base">{run.testName}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center gap-3 text-[#94A3B8]">
+                    <span>Variant: {run.variantLabel}</span>
+                    <IsolationBadge level={run.isolationLevel} />
+                    <span className="font-mono">
+                      Conflicts: {run.conflictCount}
+                    </span>
+                    <span className="font-mono">
+                      Duration: {formatDurationMs(run.durationMs)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded border border-[#232D42] bg-[#101522] p-2.5">
+                    {run.invariantSummary.passed ? (
+                      <CheckCircle2 className="h-4 w-4 text-[#22C55E] shrink-0" />
+                    ) : (
+                      <XCircle className="h-4 w-4 text-[#EF4444] shrink-0" />
+                    )}
+                    <div>
+                      <span className="font-medium text-[#F8FAFC]">
+                        {run.invariantSummary.name}:
+                      </span>{" "}
+                      <span className="text-[#94A3B8]">
+                        expected {run.invariantSummary.expected}, observed{" "}
+                        {run.invariantSummary.actual}
+                      </span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Conflict Diff */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Conflict Resolution Summary</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5">
+              {comparison.conflictDiffs.length === 0 ? (
+                <div className="text-xs text-[#94A3B8]">
+                  Neither selected run reported structural conflicts.
+                </div>
+              ) : (
+                comparison.conflictDiffs.map((diff) => (
+                  <div
+                    key={diff.conflictKey}
+                    className="flex flex-col gap-2 rounded-md border border-[#232D42] bg-[#101522] p-3 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-medium text-[#F8FAFC]">
+                          {diff.title}
+                        </span>
+                        <span className="font-mono text-xs text-[#94A3B8]">
+                          ({diff.recordKey})
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#94A3B8]">{diff.detail}</p>
+                    </div>
+                    <DiffStatusBadge status={diff.diffStatus} />
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+
+          {/* SQL Diff per transaction */}
+          <div className="space-y-3">
+            <h2 className="text-base font-semibold text-[#F8FAFC]">
+              SQL Changes by Transaction
+            </h2>
+            <div className="space-y-4">
+              {comparison.sqlDiff.map((pair) => (
+                <div
+                  key={pair.txLabel}
+                  className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+                >
+                  <SQLCodeBlock
+                    label={`${pair.txLabel} — Original`}
+                    value={pair.originalSql}
+                    minHeight="90px"
+                  />
+                  <SQLCodeBlock
+                    label={`${pair.txLabel} — Fixed`}
+                    value={pair.fixedSql}
+                    minHeight="90px"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

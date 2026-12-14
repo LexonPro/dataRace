@@ -45,3 +45,8 @@ All notable changes to this extension of [Sivasakthi-Vengatesan/Datarace](https:
 - Created `verifier/fix_verifier.py` (`FixVerifier`, `FixCandidate`, `ImplementationRunResult`, `FixComparisonResult`) and `verifier/catalog.py` evaluating `SELECT ... FOR UPDATE`, atomic `UPDATE` statements, `UNIQUE` constraints (`SQLSTATE 23505`), and `REPEATABLE READ` / `SERIALIZABLE` isolation levels across Scenarios A–D.
 - Added `datarace verify <scenario_id|--all> [--json]` command to `cli/main.py` and registered `datarace.verifier` in `pyproject.toml`.
 - Added unit and live PostgreSQL fix-verification tests in `tests/test_fix_verifier.py`.
+
+### Phase 6 (Stage 1) — Developer Frontend Foundation & Layout
+- Created `frontend/` using React 19, TypeScript (strict), Vite, Tailwind CSS v4, Radix UI primitives, Lucide React, Recharts, CodeMirror (`@codemirror/lang-sql`), and React Router.
+- Defined dark design tokens (`#0B0F19`, `#101522`, `#151B29`, `#171F2E`, `#6366F1`), TypeScript domain models aligned with backend `core/models.py`, PostgreSQL-accurate mock traces/conflicts, client-side JSON/CSV/HTML exporters, and the async `dataraceService` abstraction.
+- Built collapsible `Sidebar` (desktop + mobile drawer), `Topbar` (breadcrumb, live global search, notifications, profile menu), shared UI primitives, and initial interactive routes across Workspace, Analysis, Reports, and System sections.

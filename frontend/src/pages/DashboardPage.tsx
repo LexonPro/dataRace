@@ -1,0 +1,348 @@
+import * as React from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  Clock,
+  PlayCircle,
+  Plus,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { Button } from "@/components/ui/button";
+import { ChartCard } from "@/components/ChartCard";
+import { DataTable, type DataTableColumn } from "@/components/DataTable";
+import { MetricCard } from "@/components/MetricCard";
+import { PageHeader } from "@/components/PageHeader";
+import {
+  IsolationBadge,
+  RunResultBadge,
+  RunStatusBadge,
+} from "@/components/StatusBadge";
+import { dataraceService } from "@/services/dataraceService";
+import type { DashboardOverview, TestRun } from "@/types/datarace";
+import { formatDurationMs, formatShortDate, getTimeGreeting } from "@/lib/utils";
+
+export function DashboardPage() {
+  const navigate = useNavigate();
+  const [overview, setOverview] = React.useState<DashboardOverview | null>(null);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    let active = true;
+    void dataraceService
+      .getDashboardOverview()
+      .then((data) => {
+        if (active) setOverview(data);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const recentColumns: Array<DataTableColumn<TestRun>> = [
+    {
+      id: "runId",
+      header: "ID",
+      accessor: (r) => r.runId,
+      sortable: true,
+      cell: (r) => (
+        <span className="font-mono text-xs text-[#C7D2FE]">{r.runId}</span>
+      ),
+    },
+    {
+      id: "testName",
+      header: "Scenario",
+      accessor: (r) => r.testName,
+      sortable: true,
+      cell: (r) => (
+        <div className="min-w-[180px]">
+          <div className="font-medium text-[#F8FAFC]">{r.testName}</div>
+          <div className="text-xs text-[#94A3B8]">{r.variantLabel}</div>
+        </div>
+      ),
+    },
+    {
+      id: "database",
+      header: "Database / Isolation",
+      accessor: (r) => r.isolationLevel,
+      cell: (r) => (
+        <div className="flex flex-col gap-1 items-start">
+          <span className="text-xs text-[#94A3B8]">{r.database}</span>
+          <IsolationBadge level={r.isolationLevel} />
+        </div>
+      ),
+    },
+    {
+      id: "createdAt",
+      header: "Date",
+      accessor: (r) => r.createdAt,
+      sortable: true,
+      cell: (r) => (
+        <span className="font-mono text-xs text-[#94A3B8] whitespace-nowrap">
+          {formatShortDate(r.createdAt)}
+        </span>
+      ),
+    },
+    {
+      id: "status",
+      header: "Status / Result",
+      accessor: (r) => r.result,
+      cell: (r) => (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <RunStatusBadge status={r.status} />
+          <RunResultBadge result={r.result} />
+        </div>
+      ),
+    },
+    {
+      id: "conflictCount",
+      header: "Conflicts",
+      accessor: (r) => r.conflictCount,
+      sortable: true,
+      cell: (r) => (
+        <span className="font-mono text-xs text-[#F8FAFC]">
+          {r.conflictCount}
+        </span>
+      ),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: (r) => (
+        <div
+          className="flex items-center gap-2"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate(`/runs/${r.runId}`)}
+          >
+            Inspect
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => navigate(`/traces?run=${r.runId}`)}
+          >
+            Trace
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={`${getTimeGreeting()}, Developer`}
+        description="Monitor, analyze, and debug database concurrency behavior across PostgreSQL isolation levels."
+        isSampleData={overview?.isSampleData ?? true}
+        actions={
+          <Button asChild>
+            <Link to="/tests/new">
+              <Plus className="h-4 w-4" />
+              <span>New Test</span>
+            </Link>
+          </Button>
+        }
+      />
+
+      {/* Metric Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard
+          label="Total Test Runs"
+          value={loading ? "—" : (overview?.totalRuns ?? 0)}
+          icon={PlayCircle}
+          trend="10 baseline scenarios"
+          trendDirection="up"
+          trendTone="neutral"
+          subtitle="PG 16 reproducible suite"
+        />
+        <MetricCard
+          label="Successful Runs"
+          value={loading ? "—" : (overview?.successfulRuns ?? 0)}
+          icon={ShieldCheck}
+          trend={
+            overview && overview.totalRuns > 0
+              ? `${Math.round((overview.successfulRuns / overview.totalRuns) * 100)}% invariant pass`
+              : "—"
+          }
+          trendDirection="up"
+          trendTone="positive"
+          subtitle="Fixes verified cleanly"
+        />
+        <MetricCard
+          label="Conflicts Detected"
+          value={loading ? "—" : (overview?.conflictsDetectedCount ?? 0)}
+          icon={AlertTriangle}
+          trend="5 PG conflict classes"
+          trendDirection="neutral"
+          trendTone="negative"
+          subtitle="No dirty reads in PostgreSQL"
+        />
+        <MetricCard
+          label="Average Execution Time"
+          value={
+            loading || !overview
+              ? "—"
+              : formatDurationMs(overview.avgExecutionMs)
+          }
+          icon={Clock}
+          trend="Observed trace capture"
+          trendDirection="down"
+          trendTone="positive"
+          subtitle="Across interleaved runs"
+        />
+      </div>
+
+      {/* Charts */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <ChartCard
+          className="lg:col-span-2"
+          title="Test Activity"
+          description="Daily run outcomes segmented by invariant pass, confirmed conflict, and DB error failure."
+          headerAction={
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#94A3B8]">
+              <Activity className="h-3.5 w-3.5 text-[#6366F1]" />
+              Sample Timeline
+            </span>
+          }
+        >
+          <div className="h-64 w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={overview?.activitySeries ?? []}
+                margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
+              >
+                <CartesianGrid stroke="#232D42" strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  stroke="#94A3B8"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={{ stroke: "#232D42" }}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  stroke="#94A3B8"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#101522",
+                    borderColor: "#32405C",
+                    borderRadius: "6px",
+                    color: "#F8FAFC",
+                    fontSize: "12px",
+                  }}
+                />
+                <Bar dataKey="passed" name="Passed" stackId="runs" fill="#22C55E" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="conflicts" name="Conflicts" stackId="runs" fill="#F59E0B" />
+                <Bar dataKey="failed" name="Failed (DB Error)" stackId="runs" fill="#EF4444" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </ChartCard>
+
+        <ChartCard
+          title="Conflict Distribution"
+          description="PostgreSQL anomalies detected across runs."
+        >
+          <div className="h-52 w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={overview?.conflictDistribution ?? []}
+                  dataKey="count"
+                  nameKey="label"
+                  innerRadius={48}
+                  outerRadius={76}
+                  paddingAngle={3}
+                >
+                  {(overview?.conflictDistribution ?? []).map((entry) => (
+                    <Cell key={entry.type} fill={entry.color} stroke="#0B0F19" strokeWidth={2} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#101522",
+                    borderColor: "#32405C",
+                    borderRadius: "6px",
+                    color: "#F8FAFC",
+                    fontSize: "12px",
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-2 space-y-1.5">
+            {(overview?.conflictDistribution ?? []).map((item) => (
+              <div
+                key={item.type}
+                className="flex items-center justify-between text-xs"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="h-2.5 w-2.5 rounded-sm shrink-0"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  <span className="text-[#94A3B8] truncate">{item.label}</span>
+                </div>
+                <span className="font-mono font-medium text-[#F8FAFC]">
+                  {item.count}
+                </span>
+              </div>
+            ))}
+          </div>
+        </ChartCard>
+      </div>
+
+      {/* Recent Test Runs Table */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-[#F8FAFC]">
+              Recent Test Runs
+            </h2>
+            <p className="text-xs text-[#94A3B8]">
+              Latest concurrent runs (status kept distinct from verification result). Sample data.
+            </p>
+          </div>
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/runs">
+              <span>All Test Runs</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        </div>
+
+        <DataTable
+          data={overview?.recentRuns ?? []}
+          columns={recentColumns}
+          getRowKey={(r) => r.runId}
+          isLoading={loading}
+          onRowClick={(r) => navigate(`/runs/${r.runId}`)}
+        />
+      </div>
+    </div>
+  );
+}
