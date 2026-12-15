@@ -1,17 +1,23 @@
 import * as React from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
+  AlertOctagon,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Columns2,
+  GitBranch,
   Lock,
   Pause,
   Play,
   RotateCcw,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/EmptyState";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { SQLCodeBlock } from "@/components/SQLCodeBlock";
 import {
@@ -21,23 +27,48 @@ import {
 } from "@/components/StatusBadge";
 import { TransactionTimeline } from "@/components/TransactionTimeline";
 import { dataraceService } from "@/services/dataraceService";
-import type { Operation, TestRun } from "@/types/datarace";
+import type { ConflictEdge, Operation, TestRun } from "@/types/datarace";
 import { formatDurationMs } from "@/lib/utils";
 
 export function TraceExplorerPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [runs, setRuns] = React.useState<TestRun[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [basePlaybackMs, setBasePlaybackMs] = React.useState(850);
+  const [speedMultiplier, setSpeedMultiplier] = React.useState<0.5 | 1 | 2>(1);
+  const [showSampleBadge, setShowSampleBadge] = React.useState(true);
+
   const [selectedOp, setSelectedOp] = React.useState<Operation | null>(null);
+  const [selectedEdge, setSelectedEdge] = React.useState<ConflictEdge | null>(null);
   const [playbackIdx, setPlaybackIdx] = React.useState<number | null>(null);
   const [playing, setPlaying] = React.useState(false);
 
-  React.useEffect(() => {
-    void dataraceService
-      .listRuns()
-      .then((list) => setRuns(list))
-      .finally(() => setLoading(false));
+  const loadTraces = React.useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [list, settings] = await Promise.all([
+        dataraceService.listRuns(),
+        dataraceService.getSettings(),
+      ]);
+      setRuns(list);
+      setBasePlaybackMs(settings.playbackSpeedMs || 850);
+      setShowSampleBadge(settings.showSampleBadge);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to fetch transaction trace logs."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  React.useEffect(() => {
+    void loadTraces();
+  }, [loadTraces]);
 
   const selectedRunId = searchParams.get("run") ?? runs[0]?.runId ?? "";
   const activeRun = runs.find((r) => r.runId === selectedRunId) ?? runs[0];
@@ -49,15 +80,22 @@ export function TraceExplorerPage() {
       .sort((a, b) => a.seq - b.seq);
   }, [activeRun]);
 
+  const allEdges = React.useMemo(
+    () => activeRun?.conflicts.flatMap((c) => c.edges) ?? [],
+    [activeRun]
+  );
+
   React.useEffect(() => {
     const firstOp = orderedOps[0] ?? null;
     setSelectedOp(firstOp);
+    setSelectedEdge(null);
     setPlaybackIdx(null);
     setPlaying(false);
-  }, [activeRun?.runId]);
+  }, [activeRun?.runId, orderedOps]);
 
   React.useEffect(() => {
     if (!playing || orderedOps.length === 0) return;
+    const intervalMs = Math.max(180, Math.round(basePlaybackMs / speedMultiplier));
     const timer = window.setInterval(() => {
       setPlaybackIdx((prev) => {
         const next = prev === null ? 0 : prev + 1;
@@ -69,9 +107,9 @@ export function TraceExplorerPage() {
         if (op) setSelectedOp(op);
         return next;
       });
-    }, 850);
+    }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [playing, orderedOps]);
+  }, [playing, orderedOps, basePlaybackMs, speedMultiplier]);
 
   const stepForward = React.useCallback(() => {
     if (orderedOps.length === 0) return;
@@ -95,6 +133,19 @@ export function TraceExplorerPage() {
     });
   }, [orderedOps]);
 
+  const jumpToEdge = React.useCallback(
+    (edge: ConflictEdge) => {
+      setPlaying(false);
+      setSelectedEdge(edge);
+      const srcIdx = orderedOps.findIndex((o) => o.opId === edge.sourceOpId);
+      if (srcIdx >= 0 && orderedOps[srcIdx]) {
+        setSelectedOp(orderedOps[srcIdx]!);
+        setPlaybackIdx(srcIdx);
+      }
+    },
+    [orderedOps]
+  );
+
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -105,32 +156,57 @@ export function TraceExplorerPage() {
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         stepBack();
+      } else if (e.key === " " && orderedOps.length > 0) {
+        e.preventDefault();
+        setPlaying((p) => !p);
+      } else if (e.key === "Home" && orderedOps[0]) {
+        e.preventDefault();
+        setPlaying(false);
+        setPlaybackIdx(0);
+        setSelectedOp(orderedOps[0]);
+      } else if (e.key === "End" && orderedOps.length > 0) {
+        e.preventDefault();
+        setPlaying(false);
+        const lastIdx = orderedOps.length - 1;
+        setPlaybackIdx(lastIdx);
+        setSelectedOp(orderedOps[lastIdx] ?? null);
+      } else if (e.key === "Escape") {
+        setSelectedEdge(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [stepForward, stepBack]);
+  }, [stepForward, stepBack, orderedOps]);
 
   const activeStepSeq =
     playbackIdx !== null && orderedOps[playbackIdx]
       ? orderedOps[playbackIdx]!.seq
       : null;
 
+  const selectedEdgeKey = selectedEdge
+    ? `${selectedEdge.sourceOpId}->${selectedEdge.targetOpId}:${selectedEdge.depType}`
+    : null;
+
+  const relatedEdges = selectedOp
+    ? allEdges.filter(
+        (e) =>
+          e.sourceOpId === selectedOp.opId || e.targetOpId === selectedOp.opId
+      )
+    : [];
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Transaction Trace Explorer"
-        description="Inspect interleaved SQL execution lanes, shared timeline offsets, locks, and operation payloads. Use Arrow Left / Right keys for step playback."
-        isSampleData
+        description="Inspect interleaved SQL execution lanes, SVG conflict dependency links, locks, and operation payloads. Keys: Left/Right to step, Space to play/pause."
+        isSampleData={showSampleBadge}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Select test run trace"
               value={activeRun?.runId ?? ""}
-              onChange={(e) => {
-                setSearchParams({ run: e.target.value });
-              }}
-              className="h-9 max-w-[280px] rounded-md border border-[#232D42] bg-[#0B0F19] px-3 text-xs text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+              onChange={(e) => setSearchParams({ run: e.target.value })}
+              className="h-9 max-w-[300px] rounded-md border border-[#232D42] bg-[#0B0F19] px-3 text-xs text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
             >
               {runs.map((r) => (
                 <option key={r.runId} value={r.runId}>
@@ -138,11 +214,21 @@ export function TraceExplorerPage() {
                 </option>
               ))}
             </select>
+            {activeRun && (
+              <Button variant="outline" size="sm" asChild>
+                <Link to={`/compare?original=${activeRun.runId}`}>
+                  <Columns2 className="h-3.5 w-3.5" />
+                  <span>Compare</span>
+                </Link>
+              </Button>
+            )}
           </div>
         }
       />
 
-      {loading ? (
+      {error ? (
+        <ErrorState message={error} onRetry={() => void loadTraces()} />
+      ) : loading ? (
         <div className="h-72 animate-pulse rounded-lg bg-[#171F2E]" />
       ) : !activeRun ? (
         <EmptyState
@@ -153,7 +239,7 @@ export function TraceExplorerPage() {
         <>
           {/* Playback and status bar */}
           <Card>
-            <CardContent className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <CardContent className="p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 <RunStatusBadge status={activeRun.status} />
                 <RunResultBadge result={activeRun.result} />
@@ -161,9 +247,42 @@ export function TraceExplorerPage() {
                 <span className="font-mono text-xs text-[#94A3B8]">
                   Duration: {formatDurationMs(activeRun.durationMs)}
                 </span>
+                <span className="inline-flex items-center gap-1 rounded border border-[#232D42] bg-[#101522] px-2 py-0.5 text-[11px]">
+                  {activeRun.invariantSummary.passed ? (
+                    <CheckCircle2 className="h-3 w-3 text-[#22C55E]" />
+                  ) : (
+                    <XCircle className="h-3 w-3 text-[#EF4444]" />
+                  )}
+                  <span className="font-mono text-[#F8FAFC]">
+                    {activeRun.invariantSummary.actual}
+                  </span>
+                </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
+                {playbackIdx !== null && (
+                  <span className="mr-1 rounded border border-[#6366F1]/40 bg-[#6366F1]/10 px-2 py-1 font-mono text-[11px] text-[#C7D2FE]">
+                    Step {playbackIdx + 1} / {orderedOps.length}
+                  </span>
+                )}
+
+                <div className="mr-1 inline-flex rounded-md border border-[#232D42] bg-[#101522] p-0.5 text-[11px]">
+                  {([0.5, 1, 2] as const).map((mult) => (
+                    <button
+                      key={mult}
+                      type="button"
+                      onClick={() => setSpeedMultiplier(mult)}
+                      className={
+                        speedMultiplier === mult
+                          ? "rounded bg-[#171F2E] px-2 py-1 font-mono text-[#F8FAFC] cursor-pointer"
+                          : "px-2 py-1 font-mono text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
+                      }
+                    >
+                      {mult}x
+                    </button>
+                  ))}
+                </div>
+
                 <Button
                   size="sm"
                   variant="outline"
@@ -203,6 +322,7 @@ export function TraceExplorerPage() {
                   onClick={() => {
                     setPlaying(false);
                     setPlaybackIdx(null);
+                    setSelectedEdge(null);
                     setSelectedOp(orderedOps[0] ?? null);
                   }}
                 >
@@ -215,23 +335,86 @@ export function TraceExplorerPage() {
 
           <TransactionTimeline
             transactions={activeRun.transactions}
-            conflicts={activeRun.conflicts.flatMap((c) => c.edges)}
+            conflicts={allEdges}
             selectedOpId={selectedOp?.opId ?? null}
+            selectedEdgeKey={selectedEdgeKey}
             activeStepSeq={activeStepSeq}
             onSelectOperation={(op) => {
               setPlaying(false);
               setSelectedOp(op);
+              setSelectedEdge(null);
               const idx = orderedOps.findIndex((o) => o.opId === op.opId);
               if (idx >= 0) setPlaybackIdx(idx);
             }}
+            onSelectEdge={jumpToEdge}
           />
+
+          {/* Conflict Edge Focus Callout */}
+          {(selectedEdge || relatedEdges.length > 0) && (
+            <Card className="border-[#F59E0B]/35 bg-[#F59E0B]/5">
+              <CardContent className="p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#FCD34D]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <GitBranch className="h-3.5 w-3.5" />
+                    {selectedEdge
+                      ? `Focused Dependency: ${selectedEdge.depType} (${selectedEdge.sourceTx} → ${selectedEdge.targetTx})`
+                      : `Conflict Edges Involving ${selectedOp?.txLabel} Step #${selectedOp?.seq}`}
+                  </span>
+                  {activeRun.conflicts[0] && (
+                    <Link
+                      to={`/conflicts?id=${activeRun.conflicts[0].conflictId}`}
+                      className="text-[11px] font-medium text-[#C7D2FE] hover:underline"
+                    >
+                      Open in Conflict Explorer →
+                    </Link>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  {(selectedEdge ? [selectedEdge] : relatedEdges).map((edge) => (
+                    <p
+                      key={`${edge.sourceOpId}-${edge.targetOpId}`}
+                      className="text-xs text-[#F8FAFC]"
+                    >
+                      <span className="font-mono text-[#FCD34D]">
+                        [{edge.depType}]
+                      </span>{" "}
+                      {edge.description}
+                    </p>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Database Error Banner if error events happened */}
+          {activeRun.databaseErrors.length > 0 && (
+            <Card className="border-[#EF4444]/40 bg-[#EF4444]/5">
+              <CardContent className="p-3.5 space-y-1.5">
+                {activeRun.databaseErrors.map((err) => (
+                  <div
+                    key={`${err.txId}-${err.opId}`}
+                    className="flex flex-wrap items-center gap-2 text-xs"
+                  >
+                    <AlertOctagon className="h-4 w-4 text-[#FCA5A5] shrink-0" />
+                    <Badge variant="error" className="font-mono">
+                      SQLSTATE {err.sqlstate}
+                    </Badge>
+                    <span className="font-mono text-[#FCA5A5]">
+                      {err.errorType} ({err.txId}):
+                    </span>
+                    <span className="text-[#F8FAFC]">{err.message}</span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Selected Operation Inspector */}
           {selectedOp && (
             <Card>
               <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="flex items-center gap-2">
+                  <CardTitle className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-[#C7D2FE]">
                       {selectedOp.txLabel} · Step #{selectedOp.seq}
                     </span>
@@ -264,6 +447,12 @@ export function TraceExplorerPage() {
                       Table: {selectedOp.table ?? "Transaction Control"}
                     </div>
                     <div className="font-mono text-[#94A3B8]">
+                      Keys:{" "}
+                      {selectedOp.keys.length > 0
+                        ? selectedOp.keys.join(", ")
+                        : "—"}
+                    </div>
+                    <div className="font-mono text-[#94A3B8]">
                       Rows affected: {selectedOp.rowcount ?? "—"}
                     </div>
                   </div>
@@ -275,14 +464,20 @@ export function TraceExplorerPage() {
                     {selectedOp.locksHeld.length > 0 ? (
                       <div className="flex flex-wrap gap-1 pt-0.5">
                         {selectedOp.locksHeld.map((lock) => (
-                          <Badge key={lock} variant="success" className="font-mono text-[10px]">
+                          <Badge
+                            key={lock}
+                            variant="success"
+                            className="font-mono text-[10px]"
+                          >
                             <Lock className="h-3 w-3" />
                             {lock}
                           </Badge>
                         ))}
                       </div>
                     ) : (
-                      <div className="font-mono text-[#94A3B8]">No exclusive locks held</div>
+                      <div className="font-mono text-[#94A3B8]">
+                        No exclusive locks held
+                      </div>
                     )}
                     {selectedOp.waitingOnTxId && (
                       <div className="font-mono text-[#FCD34D]">
@@ -302,7 +497,9 @@ export function TraceExplorerPage() {
                     ) : selectedOp.errorMessage ? (
                       <div className="text-[#FCA5A5]">{selectedOp.errorMessage}</div>
                     ) : (
-                      <div className="font-mono text-[#94A3B8]">No row payload returned</div>
+                      <div className="font-mono text-[#94A3B8]">
+                        No row payload returned
+                      </div>
                     )}
                   </div>
                 </div>

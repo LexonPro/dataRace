@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/EmptyState";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { SQLCodeBlock } from "@/components/SQLCodeBlock";
 import {
@@ -27,13 +28,26 @@ export function RunComparisonPage() {
   const [runs, setRuns] = React.useState<TestRun[]>([]);
   const [comparison, setComparison] = React.useState<RunComparison | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const loadRuns = React.useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const list = await dataraceService.listRuns();
+      setRuns(list);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load run comparison pairs."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   React.useEffect(() => {
-    void dataraceService
-      .listRuns()
-      .then((list) => setRuns(list))
-      .finally(() => setLoading(false));
-  }, []);
+    void loadRuns();
+  }, [loadRuns]);
 
   const originalId = searchParams.get("original") ?? runs[0]?.runId ?? "run_001";
   const matchedPair = runs.find(
@@ -117,7 +131,9 @@ export function RunComparisonPage() {
         </CardContent>
       </Card>
 
-      {loading ? (
+      {error ? (
+        <ErrorState message={error} onRetry={() => void loadRuns()} />
+      ) : loading ? (
         <div className="h-64 animate-pulse rounded-lg bg-[#171F2E]" />
       ) : !comparison ? (
         <EmptyState
@@ -236,6 +252,60 @@ export function RunComparisonPage() {
               ))}
             </div>
           </div>
+
+          {/* Side-by-side Schedule Interleaving */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Side-by-Side Execution Schedule</CardTitle>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[#232D42] text-[#94A3B8]">
+                  <tr>
+                    <th className="py-2 pr-4">Step #</th>
+                    <th className="py-2 pr-4">
+                      Original ({comparison.originalRun.runId})
+                    </th>
+                    <th className="py-2">
+                      Fixed ({comparison.fixedRun.runId})
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#232D42]/70 font-mono">
+                  {Array.from({
+                    length: Math.max(
+                      comparison.originalRun.scheduleSteps.length,
+                      comparison.fixedRun.scheduleSteps.length
+                    ),
+                  }).map((_, idx) => {
+                    const origStep = comparison.originalRun.scheduleSteps[idx];
+                    const fixStep = comparison.fixedRun.scheduleSteps[idx];
+                    const differs =
+                      origStep?.opType !== fixStep?.opType ||
+                      origStep?.txId !== fixStep?.txId;
+                    return (
+                      <tr
+                        key={`sched-step-${idx + 1}`}
+                        className={differs ? "bg-[#6366F1]/8" : undefined}
+                      >
+                        <td className="py-2 pr-4 text-[#94A3B8]">#{idx + 1}</td>
+                        <td className="py-2 pr-4 text-[#F8FAFC]">
+                          {origStep
+                            ? `${origStep.txId} · ${origStep.opType}`
+                            : "—"}
+                        </td>
+                        <td className="py-2 text-[#86EFAC]">
+                          {fixStep
+                            ? `${fixStep.txId} · ${fixStep.opType}`
+                            : "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
         </>
       )}
     </div>

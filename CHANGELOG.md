@@ -50,3 +50,10 @@ All notable changes to this extension of [Sivasakthi-Vengatesan/Datarace](https:
 - Created `frontend/` using React 19, TypeScript (strict), Vite, Tailwind CSS v4, Radix UI primitives, Lucide React, Recharts, CodeMirror (`@codemirror/lang-sql`), and React Router.
 - Defined dark design tokens (`#0B0F19`, `#101522`, `#151B29`, `#171F2E`, `#6366F1`), TypeScript domain models aligned with backend `core/models.py`, PostgreSQL-accurate mock traces/conflicts, client-side JSON/CSV/HTML exporters, and the async `dataraceService` abstraction.
 - Built collapsible `Sidebar` (desktop + mobile drawer), `Topbar` (breadcrumb, live global search, notifications, profile menu), shared UI primitives, and initial interactive routes across Workspace, Analysis, Reports, and System sections.
+
+### Phase 6 (Stage 2) — Interactive Trace SVG Links, Conflict Diagrams & Bundle Splitting
+- Added measured SVG dependency connectors (`RW`, `WR`, `WW`) with arrowheads and clickable endpoint highlighting to `TransactionTimeline` (`frontend/src/components/TransactionTimeline.tsx`).
+- Enhanced `TraceExplorerPage` with configurable playback speed (`0.5x`, `1x`, `2x`), step progress badge, keyboard shortcuts (`ArrowLeft`/`ArrowRight`, `Space`, `Home`/`End`, `Escape`), focused dependency callouts, and `SQLSTATE` error cards.
+- Upgraded `ConflictExplorerPage` with live text search, severity filter, multi-actor lane sequence diagram (`ActorSequenceDiagram`), and fixed-run deep-link matching.
+- Added `ErrorState` fallback component with retry handlers across data screens (`DashboardPage`, `TestRunsPage`, `TraceExplorerPage`, `ConflictExplorerPage`, `RunComparisonPage`, `ReportsPage`), wired `SettingsPage` preferences (`compactTables`, `showSampleBadge`, `playbackSpeedMs`), added side-by-side execution schedule comparison to `RunComparisonPage`, and configured route `React.lazy` + Vite `manualChunks`.
+- Adjusted responsive breadcrumb sizing in `Topbar` at `768px`, removed duplicate `, Developer` suffix on `DashboardPage` greeting, and made Google Fonts loading non-blocking in `frontend/index.html`.

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DataTable, type DataTableColumn } from "@/components/DataTable";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import {
   IsolationBadge,
@@ -21,17 +22,35 @@ export function TestRunsPage() {
   const navigate = useNavigate();
   const [runs, setRuns] = React.useState<TestRun[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [compactTables, setCompactTables] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const [resultTab, setResultTab] = React.useState<"All" | RunResult>("All");
   const [dateFilter, setDateFilter] = React.useState<string>("All");
   const [page, setPage] = React.useState(1);
 
-  React.useEffect(() => {
-    void dataraceService
-      .listRuns()
-      .then((data) => setRuns(data))
-      .finally(() => setLoading(false));
+  const loadRuns = React.useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [data, settings] = await Promise.all([
+        dataraceService.listRuns(),
+        dataraceService.getSettings(),
+      ]);
+      setRuns(data);
+      setCompactTables(settings.compactTables);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load test runs."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  React.useEffect(() => {
+    void loadRuns();
+  }, [loadRuns]);
 
   const availableDates = React.useMemo(() => {
     const dates = new Set(runs.map((r) => r.createdAt.slice(0, 10)));
@@ -203,15 +222,20 @@ export function TestRunsPage() {
         </div>
       </div>
 
-      <DataTable
-        data={pagedRuns}
-        columns={columns}
-        getRowKey={(r) => r.runId}
-        isLoading={loading}
-        initialSortId="createdAt"
-        initialSortDirection="desc"
-        onRowClick={(r) => navigate(`/runs/${r.runId}`)}
-      />
+      {error ? (
+        <ErrorState message={error} onRetry={() => void loadRuns()} />
+      ) : (
+        <DataTable
+          data={pagedRuns}
+          columns={columns}
+          getRowKey={(r) => r.runId}
+          isLoading={loading}
+          compact={compactTables}
+          initialSortId="createdAt"
+          initialSortDirection="desc"
+          onRowClick={(r) => navigate(`/runs/${r.runId}`)}
+        />
+      )}
 
       {filteredRuns.length > PAGE_SIZE && (
         <div className="flex items-center justify-between text-xs text-[#94A3B8]">

@@ -4,6 +4,7 @@ import { Download, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DataTable, type DataTableColumn } from "@/components/DataTable";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { RunResultBadge } from "@/components/StatusBadge";
 import { dataraceService } from "@/services/dataraceService";
@@ -13,15 +14,33 @@ import { formatShortDate } from "@/lib/utils";
 export function ReportsPage() {
   const [reports, setReports] = React.useState<Report[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [compactTables, setCompactTables] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const [lastDownload, setLastDownload] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    void dataraceService
-      .listReports()
-      .then((list) => setReports(list))
-      .finally(() => setLoading(false));
+  const loadReports = React.useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [list, settings] = await Promise.all([
+        dataraceService.listReports(),
+        dataraceService.getSettings(),
+      ]);
+      setReports(list);
+      setCompactTables(settings.compactTables);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load audit reports."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  React.useEffect(() => {
+    void loadReports();
+  }, [loadReports]);
 
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -149,14 +168,19 @@ export function ReportsPage() {
         />
       </div>
 
-      <DataTable
-        data={filtered}
-        columns={columns}
-        getRowKey={(r) => r.reportId}
-        isLoading={loading}
-        initialSortId="createdAt"
-        initialSortDirection="desc"
-      />
+      {error ? (
+        <ErrorState message={error} onRetry={() => void loadReports()} />
+      ) : (
+        <DataTable
+          data={filtered}
+          columns={columns}
+          getRowKey={(r) => r.reportId}
+          isLoading={loading}
+          compact={compactTables}
+          initialSortId="createdAt"
+          initialSortDirection="desc"
+        />
+      )}
     </div>
   );
 }
