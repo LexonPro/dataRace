@@ -136,34 +136,34 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[#232D42] bg-[#0B0F19]/95 px-4 backdrop-blur sm:px-6">
       {/* Left: mobile menu + breadcrumb */}
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex flex-1 items-center gap-2.5 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open navigation drawer"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#232D42] bg-[#151B29] text-[#94A3B8] hover:text-[#F8FAFC] md:hidden"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#232D42] bg-[#151B29] text-[#94A3B8] hover:text-[#F8FAFC] md:hidden"
         >
           <Menu className="h-4 w-4" />
         </button>
 
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 text-xs text-[#94A3B8] min-w-0"
+          className="flex items-center gap-1.5 text-xs text-[#94A3B8] min-w-0 overflow-hidden"
         >
-          <Link to="/" className="hidden sm:inline hover:text-[#F8FAFC]">
+          <Link to="/" className="hidden lg:inline shrink-0 hover:text-[#F8FAFC]">
             DataRace
           </Link>
-          <ChevronRight className="hidden sm:inline h-3.5 w-3.5 text-[#64748B]" />
-          <span className="hidden md:inline text-[#94A3B8]">
+          <ChevronRight className="hidden lg:inline h-3.5 w-3.5 shrink-0 text-[#64748B]" />
+          <span className="hidden lg:inline shrink-0 text-[#94A3B8]">
             {routeInfo.section}
           </span>
-          <ChevronRight className="hidden md:inline h-3.5 w-3.5 text-[#64748B]" />
+          <ChevronRight className="hidden lg:inline h-3.5 w-3.5 shrink-0 text-[#64748B]" />
           <span className="font-medium text-[#F8FAFC] truncate">
             {routeInfo.label}
           </span>
           {runIdSegment && (
             <>
-              <ChevronRight className="h-3.5 w-3.5 text-[#64748B]" />
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#64748B]" />
               <span className="font-mono text-[#C7D2FE] truncate">
                 {runIdSegment}
               </span>
@@ -173,7 +173,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
       </div>
 
       {/* Right: search + actions */}
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {/* Global Search */}
         <div ref={searchRef} className="relative">
           <div className="relative flex items-center">
@@ -191,7 +191,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
               }}
               placeholder="Search runs, SQL conflicts..."
               aria-label="Global search"
-              className="h-8 w-40 rounded-md border border-[#232D42] bg-[#151B29] pl-8 pr-7 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#6366F1] sm:w-64"
+              className="h-8 w-36 rounded-md border border-[#232D42] bg-[#151B29] pl-8 pr-7 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#6366F1] sm:w-44 lg:w-64"
             />
             {searchQuery && (
               <button
