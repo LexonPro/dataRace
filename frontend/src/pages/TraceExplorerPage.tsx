@@ -206,7 +206,7 @@ export function TraceExplorerPage() {
               aria-label="Select test run trace"
               value={activeRun?.runId ?? ""}
               onChange={(e) => setSearchParams({ run: e.target.value })}
-              className="h-9 max-w-[300px] rounded-md border border-[#232D42] bg-[#0B0F19] px-3 text-xs text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+              className="h-9 max-w-[300px] rounded-md border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
             >
               {runs.map((r) => (
                 <option key={r.runId} value={r.runId}>
@@ -229,7 +229,7 @@ export function TraceExplorerPage() {
       {error ? (
         <ErrorState message={error} onRetry={() => void loadTraces()} />
       ) : loading ? (
-        <div className="h-72 animate-pulse rounded-lg bg-[#171F2E]" />
+        <div className="h-72 animate-pulse rounded-lg bg-[#E2E8F0]/70" />
       ) : !activeRun ? (
         <EmptyState
           title="No transaction traces available"
@@ -244,16 +244,16 @@ export function TraceExplorerPage() {
                 <RunStatusBadge status={activeRun.status} />
                 <RunResultBadge result={activeRun.result} />
                 <IsolationBadge level={activeRun.isolationLevel} />
-                <span className="font-mono text-xs text-[#94A3B8]">
+                <span className="font-mono text-xs text-[#475569]">
                   Duration: {formatDurationMs(activeRun.durationMs)}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded border border-[#232D42] bg-[#101522] px-2 py-0.5 text-[11px]">
+                <span className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11px]">
                   {activeRun.invariantSummary.passed ? (
-                    <CheckCircle2 className="h-3 w-3 text-[#22C55E]" />
+                    <CheckCircle2 className="h-3 w-3 text-[#16A34A]" />
                   ) : (
-                    <XCircle className="h-3 w-3 text-[#EF4444]" />
+                    <XCircle className="h-3 w-3 text-[#DC2626]" />
                   )}
-                  <span className="font-mono text-[#F8FAFC]">
+                  <span className="font-mono text-[#0F172A]">
                     {activeRun.invariantSummary.actual}
                   </span>
                 </span>
@@ -261,12 +261,12 @@ export function TraceExplorerPage() {
 
               <div className="flex flex-wrap items-center gap-1.5">
                 {playbackIdx !== null && (
-                  <span className="mr-1 rounded border border-[#6366F1]/40 bg-[#6366F1]/10 px-2 py-1 font-mono text-[11px] text-[#C7D2FE]">
+                  <span className="mr-1 rounded border border-[#C7D2FE] bg-[#EEF2FF] px-2 py-1 font-mono text-[11px] font-medium text-[#3730A3]">
                     Step {playbackIdx + 1} / {orderedOps.length}
                   </span>
                 )}
 
-                <div className="mr-1 inline-flex rounded-md border border-[#232D42] bg-[#101522] p-0.5 text-[11px]">
+                <div className="mr-1 inline-flex rounded-md border border-[#E2E8F0] bg-[#F1F5F9] p-0.5 text-[11px]">
                   {([0.5, 1, 2] as const).map((mult) => (
                     <button
                       key={mult}
@@ -274,8 +274,8 @@ export function TraceExplorerPage() {
                       onClick={() => setSpeedMultiplier(mult)}
                       className={
                         speedMultiplier === mult
-                          ? "rounded bg-[#171F2E] px-2 py-1 font-mono text-[#F8FAFC] cursor-pointer"
-                          : "px-2 py-1 font-mono text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
+                          ? "rounded bg-[#FFFFFF] px-2 py-1 font-mono font-medium text-[#0F172A] shadow-xs cursor-pointer"
+                          : "px-2 py-1 font-mono text-[#475569] hover:text-[#0F172A] cursor-pointer"
                       }
                     >
                       {mult}x
@@ -351,9 +351,9 @@ export function TraceExplorerPage() {
 
           {/* Conflict Edge Focus Callout */}
           {(selectedEdge || relatedEdges.length > 0) && (
-            <Card className="border-[#F59E0B]/35 bg-[#F59E0B]/5">
+            <Card className="border-[#FDE68A] bg-[#FFFBEB]">
               <CardContent className="p-3.5 space-y-2">
-                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#FCD34D]">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#B45309]">
                   <span className="inline-flex items-center gap-1.5">
                     <GitBranch className="h-3.5 w-3.5" />
                     {selectedEdge
@@ -363,7 +363,7 @@ export function TraceExplorerPage() {
                   {activeRun.conflicts[0] && (
                     <Link
                       to={`/conflicts?id=${activeRun.conflicts[0].conflictId}`}
-                      className="text-[11px] font-medium text-[#C7D2FE] hover:underline"
+                      className="text-[11px] font-medium text-[#4338CA] hover:underline"
                     >
                       Open in Conflict Explorer →
                     </Link>
@@ -373,9 +373,9 @@ export function TraceExplorerPage() {
                   {(selectedEdge ? [selectedEdge] : relatedEdges).map((edge) => (
                     <p
                       key={`${edge.sourceOpId}-${edge.targetOpId}`}
-                      className="text-xs text-[#F8FAFC]"
+                      className="text-xs text-[#0F172A]"
                     >
-                      <span className="font-mono text-[#FCD34D]">
+                      <span className="font-mono font-semibold text-[#B45309]">
                         [{edge.depType}]
                       </span>{" "}
                       {edge.description}
@@ -388,21 +388,21 @@ export function TraceExplorerPage() {
 
           {/* Database Error Banner if error events happened */}
           {activeRun.databaseErrors.length > 0 && (
-            <Card className="border-[#EF4444]/40 bg-[#EF4444]/5">
+            <Card className="border-[#FECACA] bg-[#FEF2F2]">
               <CardContent className="p-3.5 space-y-1.5">
                 {activeRun.databaseErrors.map((err) => (
                   <div
                     key={`${err.txId}-${err.opId}`}
                     className="flex flex-wrap items-center gap-2 text-xs"
                   >
-                    <AlertOctagon className="h-4 w-4 text-[#FCA5A5] shrink-0" />
+                    <AlertOctagon className="h-4 w-4 text-[#DC2626] shrink-0" />
                     <Badge variant="error" className="font-mono">
                       SQLSTATE {err.sqlstate}
                     </Badge>
-                    <span className="font-mono text-[#FCA5A5]">
+                    <span className="font-mono font-semibold text-[#B91C1C]">
                       {err.errorType} ({err.txId}):
                     </span>
-                    <span className="text-[#F8FAFC]">{err.message}</span>
+                    <span className="text-[#0F172A]">{err.message}</span>
                   </div>
                 ))}
               </CardContent>
@@ -415,7 +415,7 @@ export function TraceExplorerPage() {
               <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[#C7D2FE]">
+                    <span className="font-mono text-[#4338CA]">
                       {selectedOp.txLabel} · Step #{selectedOp.seq}
                     </span>
                     <Badge variant="accent">{selectedOp.opType}</Badge>
@@ -425,7 +425,7 @@ export function TraceExplorerPage() {
                       </Badge>
                     )}
                   </CardTitle>
-                  <span className="font-mono text-xs text-[#94A3B8]">
+                  <span className="font-mono text-xs text-[#475569]">
                     Offset +{selectedOp.startOffsetMs.toFixed(1)} ms · Took{" "}
                     {selectedOp.durationMs.toFixed(2)} ms
                   </span>
@@ -439,26 +439,26 @@ export function TraceExplorerPage() {
                 />
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3 text-xs">
-                  <div className="rounded-md border border-[#232D42] bg-[#101522] p-3 space-y-1">
-                    <div className="text-[#94A3B8] uppercase tracking-wider text-[10px] font-semibold">
+                  <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-1">
+                    <div className="text-[#64748B] uppercase tracking-wider text-[10px] font-semibold">
                       Target & Row Count
                     </div>
-                    <div className="font-mono text-[#F8FAFC]">
+                    <div className="font-mono text-[#0F172A]">
                       Table: {selectedOp.table ?? "Transaction Control"}
                     </div>
-                    <div className="font-mono text-[#94A3B8]">
+                    <div className="font-mono text-[#475569]">
                       Keys:{" "}
                       {selectedOp.keys.length > 0
                         ? selectedOp.keys.join(", ")
                         : "—"}
                     </div>
-                    <div className="font-mono text-[#94A3B8]">
+                    <div className="font-mono text-[#475569]">
                       Rows affected: {selectedOp.rowcount ?? "—"}
                     </div>
                   </div>
 
-                  <div className="rounded-md border border-[#232D42] bg-[#101522] p-3 space-y-1">
-                    <div className="text-[#94A3B8] uppercase tracking-wider text-[10px] font-semibold">
+                  <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-1">
+                    <div className="text-[#64748B] uppercase tracking-wider text-[10px] font-semibold">
                       Locks Held & Wait State
                     </div>
                     {selectedOp.locksHeld.length > 0 ? (
@@ -475,29 +475,29 @@ export function TraceExplorerPage() {
                         ))}
                       </div>
                     ) : (
-                      <div className="font-mono text-[#94A3B8]">
+                      <div className="font-mono text-[#475569]">
                         No exclusive locks held
                       </div>
                     )}
                     {selectedOp.waitingOnTxId && (
-                      <div className="font-mono text-[#FCD34D]">
+                      <div className="font-mono font-medium text-[#B45309]">
                         Waiting on {selectedOp.waitingOnTxId}
                       </div>
                     )}
                   </div>
 
-                  <div className="rounded-md border border-[#232D42] bg-[#101522] p-3 space-y-1">
-                    <div className="text-[#94A3B8] uppercase tracking-wider text-[10px] font-semibold">
+                  <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-1">
+                    <div className="text-[#64748B] uppercase tracking-wider text-[10px] font-semibold">
                       Observed Row Snapshot
                     </div>
                     {selectedOp.rowsPreview.length > 0 ? (
-                      <pre className="overflow-x-auto font-mono text-[11px] text-[#F8FAFC]">
+                      <pre className="overflow-x-auto font-mono text-[11px] text-[#0F172A]">
                         {JSON.stringify(selectedOp.rowsPreview[0])}
                       </pre>
                     ) : selectedOp.errorMessage ? (
-                      <div className="text-[#FCA5A5]">{selectedOp.errorMessage}</div>
+                      <div className="text-[#B91C1C]">{selectedOp.errorMessage}</div>
                     ) : (
-                      <div className="font-mono text-[#94A3B8]">
+                      <div className="font-mono text-[#475569]">
                         No row payload returned
                       </div>
                     )}

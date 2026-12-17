@@ -7,35 +7,35 @@ import { cn } from "@/lib/utils";
 const dataraceEditorTheme = EditorView.theme(
   {
     "&": {
-      backgroundColor: "#0B0F19",
-      color: "#F8FAFC",
+      backgroundColor: "#FFFFFF",
+      color: "#0F172A",
       fontSize: "12.5px",
       fontFamily: "var(--dr-font-mono)",
     },
     ".cm-content": {
-      caretColor: "#6366F1",
+      caretColor: "#4F46E5",
       padding: "10px 0",
     },
     ".cm-gutters": {
-      backgroundColor: "#101522",
+      backgroundColor: "#F8FAFC",
       color: "#64748B",
-      borderRight: "1px solid #232D42",
+      borderRight: "1px solid #E2E8F0",
     },
     ".cm-activeLineGutter": {
-      backgroundColor: "#151B29",
-      color: "#94A3B8",
+      backgroundColor: "#EEF2FF",
+      color: "#4338CA",
     },
     ".cm-activeLine": {
-      backgroundColor: "rgba(99, 102, 241, 0.08)",
+      backgroundColor: "rgba(79, 70, 229, 0.05)",
     },
     ".cm-selectionBackground, ::selection": {
-      backgroundColor: "rgba(99, 102, 241, 0.28) !important",
+      backgroundColor: "rgba(79, 70, 229, 0.16) !important",
     },
     "&.cm-focused": {
       outline: "none",
     },
   },
-  { dark: true }
+  { dark: false }
 );
 
 interface SQLCodeBlockProps {
@@ -77,23 +77,23 @@ export function SQLCodeBlock({
   return (
     <div
       className={cn(
-        "rounded-md border border-[#232D42] bg-[#0B0F19] overflow-hidden",
+        "rounded-md border border-[#E2E8F0] bg-[#FFFFFF] overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
         className
       )}
     >
-      <div className="flex items-center justify-between border-b border-[#232D42] bg-[#101522] px-3 py-1.5">
-        <span className="font-mono text-[11px] font-medium text-[#94A3B8]">
+      <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5">
+        <span className="font-mono text-[11px] font-medium text-[#475569]">
           {label ?? "PostgreSQL SQL"}
         </span>
         <button
           type="button"
           onClick={handleCopy}
           aria-label="Copy SQL snippet"
-          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[#94A3B8] hover:bg-[#171F2E] hover:text-[#F8FAFC] cursor-pointer"
+          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[#475569] hover:bg-[#E2E8F0]/70 hover:text-[#0F172A] cursor-pointer"
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 text-[#22C55E]" />
+              <Check className="h-3 w-3 text-[#16A34A]" />
               <span>Copied</span>
             </>
           ) : (
@@ -109,7 +109,7 @@ export function SQLCodeBlock({
         onChange={onChange}
         readOnly={readOnly}
         editable={!readOnly}
-        theme="dark"
+        theme="light"
         extensions={extensions}
         height={height}
         minHeight={minHeight}

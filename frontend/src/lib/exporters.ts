@@ -84,13 +84,13 @@ export function buildReportPayload(runs: TestRun[], format: ReportFormat): { con
   <meta charset="utf-8" />
   <title>DataRace Concurrency Report</title>
   <style>
-    body { font-family: Inter, system-ui, sans-serif; background: #0B0F19; color: #F8FAFC; padding: 32px; }
-    h1 { font-size: 20px; margin-bottom: 4px; }
-    p { color: #94A3B8; font-size: 13px; margin-top: 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #151B29; }
-    th, td { border: 1px solid #232D42; padding: 10px 12px; text-align: left; font-size: 13px; }
-    th { background: #101522; color: #94A3B8; }
-    code { font-family: "JetBrains Mono", monospace; color: #A5B4FC; }
+    body { font-family: Inter, system-ui, sans-serif; background: #F8FAFC; color: #0F172A; padding: 32px; }
+    h1 { font-size: 20px; margin-bottom: 4px; color: #0F172A; }
+    p { color: #475569; font-size: 13px; margin-top: 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #FFFFFF; }
+    th, td { border: 1px solid #E2E8F0; padding: 10px 12px; text-align: left; font-size: 13px; }
+    th { background: #F1F5F9; color: #475569; }
+    code { font-family: "JetBrains Mono", monospace; color: #4338CA; }
   </style>
 </head>
 <body>

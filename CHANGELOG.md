@@ -57,3 +57,8 @@ All notable changes to this extension of [Sivasakthi-Vengatesan/Datarace](https:
 - Upgraded `ConflictExplorerPage` with live text search, severity filter, multi-actor lane sequence diagram (`ActorSequenceDiagram`), and fixed-run deep-link matching.
 - Added `ErrorState` fallback component with retry handlers across data screens (`DashboardPage`, `TestRunsPage`, `TraceExplorerPage`, `ConflictExplorerPage`, `RunComparisonPage`, `ReportsPage`), wired `SettingsPage` preferences (`compactTables`, `showSampleBadge`, `playbackSpeedMs`), added side-by-side execution schedule comparison to `RunComparisonPage`, and configured route `React.lazy` + Vite `manualChunks`.
 - Adjusted responsive breadcrumb sizing in `Topbar` at `768px`, removed duplicate `, Developer` suffix on `DashboardPage` greeting, and made Google Fonts loading non-blocking in `frontend/index.html`.
+
+### Phase 6 (Stage 3) — Remaining Screen Polish & Light Theme Conversion
+- Switched the full `frontend/` design system, HTML report exports, Recharts charts, and CodeMirror SQL editors from dark theme to a high-contrast light SaaS theme (`#F8FAFC` canvas, `#FFFFFF` cards/sidebar, `#F1F5F9` nested surfaces, `#4F46E5` primary accent, `#0F172A` / `#475569` slate typography).
+- Added quick PostgreSQL scenario presets (`Double Withdrawal`, `Inventory Oversell`, `Write Skew`), default isolation loading, and submit error feedback to `CreateTestPage`.
+- Polished `TestHistoryPage` (per-scenario pass/conflict summary badges), `ExportCenterPage` (`Select All` / `Clear` bulk controls + export feedback), `SettingsPage` (`Reset` to defaults), `DocumentationPage` (conflict taxonomy guide), and `TestRunDetailPage` (`ErrorState` + download banner).

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { TrendingDown, TrendingUp, Minus } from "lucide-react";
+import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -35,10 +35,10 @@ export function MetricCard({
 
   const toneClass =
     trendTone === "positive"
-      ? "text-[#86EFAC]"
+      ? "text-[#15803D]"
       : trendTone === "negative"
-      ? "text-[#FCA5A5]"
-      : "text-[#94A3B8]";
+      ? "text-[#B91C1C]"
+      : "text-[#475569]";
 
   return (
     <Card className={cn("overflow-hidden", className)}>
@@ -46,20 +46,20 @@ export function MetricCard({
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-[#94A3B8] truncate">
+              <span className="text-xs font-medium text-[#475569] truncate">
                 {label}
               </span>
               {isSample && (
-                <span className="rounded border border-[#232D42] bg-[#101522] px-1.5 py-0.5 text-[10px] font-medium text-[#94A3B8]">
+                <span className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[10px] font-medium text-[#64748B]">
                   Sample
                 </span>
               )}
             </div>
-            <div className="font-mono text-2xl font-semibold tracking-tight text-[#F8FAFC]">
+            <div className="font-mono text-2xl font-semibold tracking-tight text-[#0F172A]">
               {value}
             </div>
           </div>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#232D42] bg-[#101522] text-[#6366F1]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#C7D2FE] bg-[#EEF2FF] text-[#4F46E5]">
             <Icon className="h-4 w-4" aria-hidden="true" />
           </div>
         </div>
@@ -72,7 +72,7 @@ export function MetricCard({
               </span>
             )}
             {subtitle && (
-              <span className="text-[#94A3B8] truncate">{subtitle}</span>
+              <span className="text-[#64748B] truncate">{subtitle}</span>
             )}
           </div>
         )}

@@ -21,24 +21,24 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 border-b border-[#232D42] pb-5 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-center sm:justify-between",
         className
       )}
     >
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-xl font-semibold tracking-tight text-[#F8FAFC] sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">
             {title}
           </h1>
           {isSampleData && (
             <Badge variant="secondary" className="text-[11px]">
-              <Database className="h-3 w-3 text-[#94A3B8]" aria-hidden="true" />
+              <Database className="h-3 w-3 text-[#64748B]" aria-hidden="true" />
               <span>Sample Data</span>
             </Badge>
           )}
         </div>
         {description && (
-          <p className="text-sm text-[#94A3B8] max-w-2xl leading-relaxed">
+          <p className="text-sm text-[#475569] max-w-2xl leading-relaxed">
             {description}
           </p>
         )}

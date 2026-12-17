@@ -93,7 +93,7 @@ export function TestRunsPage() {
       accessor: (r) => r.runId,
       sortable: true,
       cell: (r) => (
-        <span className="font-mono text-xs text-[#C7D2FE]">{r.runId}</span>
+        <span className="font-mono text-xs font-medium text-[#4338CA]">{r.runId}</span>
       ),
     },
     {
@@ -103,8 +103,8 @@ export function TestRunsPage() {
       sortable: true,
       cell: (r) => (
         <div className="min-w-[200px]">
-          <div className="font-medium text-[#F8FAFC]">{r.testName}</div>
-          <div className="text-xs text-[#94A3B8]">{r.variantLabel}</div>
+          <div className="font-medium text-[#0F172A]">{r.testName}</div>
+          <div className="text-xs text-[#475569]">{r.variantLabel}</div>
         </div>
       ),
     },
@@ -142,7 +142,7 @@ export function TestRunsPage() {
       accessor: (r) => r.durationMs,
       sortable: true,
       cell: (r) => (
-        <span className="font-mono text-xs text-[#94A3B8]">
+        <span className="font-mono text-xs text-[#475569]">
           {formatDurationMs(r.durationMs)}
         </span>
       ),
@@ -153,7 +153,7 @@ export function TestRunsPage() {
       accessor: (r) => r.createdAt,
       sortable: true,
       cell: (r) => (
-        <span className="font-mono text-xs text-[#94A3B8] whitespace-nowrap">
+        <span className="font-mono text-xs text-[#475569] whitespace-nowrap">
           {formatShortDate(r.createdAt)}
         </span>
       ),
@@ -198,7 +198,7 @@ export function TestRunsPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#64748B]" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -211,7 +211,7 @@ export function TestRunsPage() {
             aria-label="Filter by execution date"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className="h-9 rounded-md border border-[#232D42] bg-[#0B0F19] px-3 text-xs text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+            className="h-9 rounded-md border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
           >
             {availableDates.map((d) => (
               <option key={d} value={d}>
@@ -238,7 +238,7 @@ export function TestRunsPage() {
       )}
 
       {filteredRuns.length > PAGE_SIZE && (
-        <div className="flex items-center justify-between text-xs text-[#94A3B8]">
+        <div className="flex items-center justify-between text-xs text-[#475569]">
           <span>
             Showing {(safePage - 1) * PAGE_SIZE + 1}–
             {Math.min(safePage * PAGE_SIZE, filteredRuns.length)} of{" "}

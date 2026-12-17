@@ -55,8 +55,8 @@ const DocumentationPage = React.lazy(() =>
 function RouteLoader() {
   return (
     <div className="space-y-4">
-      <div className="h-14 animate-pulse rounded-lg bg-[#171F2E]" />
-      <div className="h-72 animate-pulse rounded-lg bg-[#171F2E]" />
+      <div className="h-14 animate-pulse rounded-lg bg-[#E2E8F0]/70" />
+      <div className="h-72 animate-pulse rounded-lg bg-[#E2E8F0]/70" />
     </div>
   );
 }

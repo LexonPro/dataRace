@@ -4,20 +4,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0F19] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer",
   {
     variants: {
       variant: {
         default:
-          "bg-[#6366F1] text-[#F8FAFC] hover:bg-[#5558E6] border border-[#6366F1]",
+          "bg-[#4F46E5] text-[#FFFFFF] hover:bg-[#4338CA] border border-[#4F46E5] shadow-xs",
         secondary:
-          "bg-[#171F2E] text-[#F8FAFC] border border-[#232D42] hover:bg-[#1E293B] hover:border-[#32405C]",
+          "bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0] hover:bg-[#E2E8F0]/70 hover:border-[#CBD5E1]",
         outline:
-          "border border-[#232D42] bg-transparent text-[#F8FAFC] hover:bg-[#151B29] hover:border-[#32405C]",
+          "border border-[#CBD5E1] bg-[#FFFFFF] text-[#0F172A] hover:bg-[#F8FAFC] hover:border-[#94A3B8]",
         ghost:
-          "bg-transparent text-[#94A3B8] hover:bg-[#151B29] hover:text-[#F8FAFC]",
+          "bg-transparent text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]",
         destructive:
-          "bg-[#EF4444]/15 text-[#FCA5A5] border border-[#EF4444]/40 hover:bg-[#EF4444]/25",
+          "bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] hover:bg-[#FEE2E2]",
       },
       size: {
         default: "h-9 px-3.5 py-2",

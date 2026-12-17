@@ -39,51 +39,51 @@ function getOpVisual(op: Operation) {
   if (op.status === "ERROR") {
     return {
       icon: ShieldAlert,
-      pillClass: "border-[#EF4444]/60 bg-[#EF4444]/15 text-[#FCA5A5]",
+      pillClass: "border-[#FCA5A5] bg-[#FEF2F2] text-[#B91C1C]",
       label: "ERROR",
     };
   }
   if (op.status === "WAITING" || op.opType === "WAIT") {
     return {
       icon: Clock,
-      pillClass: "border-[#F59E0B]/60 bg-[#F59E0B]/15 text-[#FCD34D]",
+      pillClass: "border-[#FCD34D] bg-[#FFFBEB] text-[#B45309]",
       label: "WAIT",
     };
   }
   const styles: Record<OpType, { icon: typeof Play; pillClass: string; label: string }> = {
     BEGIN: {
       icon: Play,
-      pillClass: "border-[#32405C] bg-[#101522] text-[#94A3B8]",
+      pillClass: "border-[#CBD5E1] bg-[#F8FAFC] text-[#475569]",
       label: "BEGIN",
     },
     READ: {
       icon: SearchCheck,
-      pillClass: "border-[#6366F1]/50 bg-[#6366F1]/12 text-[#C7D2FE]",
+      pillClass: "border-[#C7D2FE] bg-[#EEF2FF] text-[#4338CA]",
       label: "READ",
     },
     LOCK: {
       icon: Lock,
-      pillClass: "border-[#22C55E]/50 bg-[#22C55E]/12 text-[#86EFAC]",
+      pillClass: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
       label: "LOCK",
     },
     WRITE: {
       icon: Pencil,
-      pillClass: "border-[#F59E0B]/50 bg-[#F59E0B]/12 text-[#FCD34D]",
+      pillClass: "border-[#FCD34D] bg-[#FFFBEB] text-[#B45309]",
       label: "WRITE",
     },
     WAIT: {
       icon: Clock,
-      pillClass: "border-[#F59E0B]/60 bg-[#F59E0B]/15 text-[#FCD34D]",
+      pillClass: "border-[#FCD34D] bg-[#FFFBEB] text-[#B45309]",
       label: "WAIT",
     },
     COMMIT: {
       icon: Play,
-      pillClass: "border-[#22C55E]/40 bg-[#22C55E]/10 text-[#86EFAC]",
+      pillClass: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
       label: "COMMIT",
     },
     ABORT: {
       icon: ShieldAlert,
-      pillClass: "border-[#EF4444]/50 bg-[#EF4444]/12 text-[#FCA5A5]",
+      pillClass: "border-[#FCA5A5] bg-[#FEF2F2] text-[#B91C1C]",
       label: "ABORT",
     },
   };
@@ -216,23 +216,23 @@ export function TransactionTimeline({
   return (
     <div
       className={cn(
-        "rounded-lg border border-[#232D42] bg-[#171F2E] overflow-hidden",
+        "rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden",
         className
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#232D42] bg-[#101522] px-4 py-2.5 text-xs text-[#94A3B8]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs text-[#475569]">
         <span>Shared Execution Sequence Axis (ordered by observed step)</span>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1 text-[#C7D2FE]">
+          <span className="inline-flex items-center gap-1 text-[#4338CA]">
             <SearchCheck className="h-3 w-3" /> Read
           </span>
-          <span className="inline-flex items-center gap-1 text-[#FCD34D]">
+          <span className="inline-flex items-center gap-1 text-[#B45309]">
             <Pencil className="h-3 w-3" /> Write / Wait
           </span>
-          <span className="inline-flex items-center gap-1 text-[#86EFAC]">
+          <span className="inline-flex items-center gap-1 text-[#15803D]">
             <Lock className="h-3 w-3" /> Lock
           </span>
-          <span className="inline-flex items-center gap-1 text-[#FCA5A5]">
+          <span className="inline-flex items-center gap-1 text-[#B91C1C]">
             <AlertTriangle className="h-3 w-3" /> Conflict / Error
           </span>
         </div>
@@ -265,7 +265,7 @@ export function TransactionTimeline({
                   markerHeight="6"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#EF4444" />
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626" />
                 </marker>
                 <marker
                   id="dr-arrow-rw"
@@ -276,7 +276,7 @@ export function TransactionTimeline({
                   markerHeight="6"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F59E0B" />
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706" />
                 </marker>
               </defs>
 
@@ -286,18 +286,18 @@ export function TransactionTimeline({
                   c.edge.sourceOpId === selectedOpId ||
                   c.edge.targetOpId === selectedOpId;
                 const strokeColor =
-                  c.edge.depType === "WW" ? "#EF4444" : "#F59E0B";
+                  c.edge.depType === "WW" ? "#DC2626" : "#D97706";
                 const markerId =
                   c.edge.depType === "WW"
                     ? "url(#dr-arrow-ww)"
                     : "url(#dr-arrow-rw)";
                 return (
-                  <g key={c.key} opacity={isFocused || !selectedEdgeKey ? 0.92 : 0.32}>
+                  <g key={c.key} opacity={isFocused || !selectedEdgeKey ? 0.95 : 0.35}>
                     <path
                       d={c.path}
                       fill="none"
                       stroke={strokeColor}
-                      strokeWidth={isFocused ? 2.25 : 1.5}
+                      strokeWidth={isFocused ? 2.25 : 1.6}
                       strokeDasharray={c.edge.depType === "WW" ? undefined : "5 3"}
                       markerEnd={markerId}
                     />
@@ -307,15 +307,15 @@ export function TransactionTimeline({
                       width="28"
                       height="18"
                       rx="4"
-                      fill="#101522"
+                      fill="#FFFFFF"
                       stroke={strokeColor}
-                      strokeWidth="1"
+                      strokeWidth="1.2"
                     />
                     <text
                       x={c.labelX}
                       y={c.labelY + 3.5}
                       textAnchor="middle"
-                      fill="#F8FAFC"
+                      fill="#0F172A"
                       fontSize="10"
                       fontFamily="var(--dr-font-mono)"
                       fontWeight="600"
@@ -329,7 +329,7 @@ export function TransactionTimeline({
           )}
 
           {/* Time axis header */}
-          <div className="border-b border-r border-[#232D42] bg-[#151B29] px-3 py-2 text-xs font-medium text-[#94A3B8]">
+          <div className="border-b border-r border-[#E2E8F0] bg-[#F1F5F9] px-3 py-2 text-xs font-medium text-[#475569]">
             Transaction Lane
           </div>
           {seqSteps.map((seq) => {
@@ -339,10 +339,10 @@ export function TransactionTimeline({
               <div
                 key={`hdr-${seq}`}
                 className={cn(
-                  "border-b border-r border-[#232D42]/80 px-2.5 py-2 text-center font-mono text-[11px]",
+                  "border-b border-r border-[#E2E8F0] px-2.5 py-2 text-center font-mono text-[11px]",
                   isStepActive
-                    ? "bg-[#6366F1]/18 text-[#F8FAFC] font-semibold"
-                    : "bg-[#151B29] text-[#94A3B8]"
+                    ? "bg-[#EEF2FF] text-[#3730A3] font-semibold"
+                    : "bg-[#F1F5F9] text-[#475569]"
                 )}
               >
                 <div>Step #{seq}</div>
@@ -358,9 +358,9 @@ export function TransactionTimeline({
           {/* Transaction rows */}
           {transactions.map((tx) => (
             <div key={tx.txId} className="contents">
-              <div className="border-b border-r border-[#232D42] bg-[#101522]/60 px-3 py-3 flex flex-col justify-center gap-1">
+              <div className="border-b border-r border-[#E2E8F0] bg-[#F8FAFC] px-3 py-3 flex flex-col justify-center gap-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#F8FAFC]">
+                  <span className="font-mono text-xs font-semibold text-[#0F172A]">
                     {tx.txId}
                   </span>
                   <Badge
@@ -370,7 +370,7 @@ export function TransactionTimeline({
                     {tx.status}
                   </Badge>
                 </div>
-                <span className="text-xs text-[#94A3B8] truncate">{tx.name}</span>
+                <span className="text-xs text-[#475569] truncate">{tx.name}</span>
                 <span className="font-mono text-[10px] text-[#64748B]">
                   R:{tx.readSet.length} W:{tx.writeSet.length} L:{tx.lockSet.length}
                 </span>
@@ -387,11 +387,11 @@ export function TransactionTimeline({
                     <div
                       key={`${tx.txId}-${seq}`}
                       className={cn(
-                        "border-b border-r border-[#232D42]/50 px-2 py-3 flex items-center justify-center",
-                        isStepActive && "bg-[#6366F1]/8"
+                        "border-b border-r border-[#E2E8F0]/70 px-2 py-3 flex items-center justify-center",
+                        isStepActive && "bg-[#EEF2FF]/60"
                       )}
                     >
-                      <span className="h-px w-full bg-[#232D42]/60" />
+                      <span className="h-px w-full bg-[#CBD5E1]" />
                     </div>
                   );
                 }
@@ -406,8 +406,8 @@ export function TransactionTimeline({
                   <div
                     key={op.opId}
                     className={cn(
-                      "relative z-20 border-b border-r border-[#232D42]/50 p-2 flex items-center justify-center transition-opacity",
-                      isStepActive && "bg-[#6366F1]/10",
+                      "relative z-20 border-b border-r border-[#E2E8F0]/70 p-2 flex items-center justify-center transition-opacity",
+                      isStepActive && "bg-[#EEF2FF]/70",
                       isDimmed && "opacity-40"
                     )}
                   >
@@ -417,11 +417,11 @@ export function TransactionTimeline({
                       data-op-id={op.opId}
                       onClick={() => onSelectOperation?.(op)}
                       className={cn(
-                        "w-full rounded-md border px-2 py-1.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]",
+                        "w-full rounded-md border px-2 py-1.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]",
                         visual.pillClass,
-                        isConflictNode && "ring-1 ring-[#EF4444]/80",
-                        isEdgePeer && !isSelected && "ring-2 ring-[#F59E0B]/85",
-                        isSelected && "ring-2 ring-[#6366F1] shadow-md bg-[#1A2336]"
+                        isConflictNode && "ring-1 ring-[#DC2626]/70",
+                        isEdgePeer && !isSelected && "ring-2 ring-[#D97706]",
+                        isSelected && "ring-2 ring-[#4F46E5] shadow-md"
                       )}
                     >
                       <div className="flex items-center justify-between gap-1">
@@ -431,7 +431,7 @@ export function TransactionTimeline({
                         </span>
                         {isConflictNode && (
                           <AlertTriangle
-                            className="h-3 w-3 text-[#EF4444] shrink-0"
+                            className="h-3 w-3 text-[#DC2626] shrink-0"
                             aria-label="Conflicting operation"
                           />
                         )}
@@ -449,8 +449,8 @@ export function TransactionTimeline({
       </div>
 
       {conflicts.length > 0 && (
-        <div className="border-t border-[#232D42] bg-[#101522]/80 px-4 py-2.5 space-y-1.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 space-y-1.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
             Detected Conflict Dependencies (click to focus endpoints)
           </div>
           <div className="flex flex-wrap gap-2">
@@ -468,15 +468,15 @@ export function TransactionTimeline({
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs transition-colors cursor-pointer",
                     isEdgeSelected
-                      ? "border-[#EF4444] bg-[#EF4444]/20 text-[#F8FAFC]"
-                      : "border-[#EF4444]/35 bg-[#EF4444]/10 text-[#FCA5A5] hover:border-[#EF4444]/70"
+                      ? "border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]"
+                      : "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] hover:border-[#F87171]"
                   )}
                 >
                   <span className="font-mono font-semibold">{edge.depType}</span>
                   <span className="font-mono">
                     {edge.sourceTx} → {edge.targetTx}
                   </span>
-                  <span className="text-[#94A3B8]">({edge.itemKey})</span>
+                  <span className="text-[#475569]">({edge.itemKey})</span>
                 </button>
               );
             })}

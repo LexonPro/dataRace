@@ -19,15 +19,15 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "flex flex-col items-center justify-center rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/8 px-6 py-10 text-center",
+        "flex flex-col items-center justify-center rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-6 py-10 text-center",
         className
       )}
     >
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#EF4444]/40 bg-[#151B29] text-[#FCA5A5]">
+      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#FECACA] bg-[#FFFFFF] text-[#DC2626]">
         <AlertOctagon className="h-5 w-5" aria-hidden="true" />
       </div>
-      <h3 className="text-sm font-semibold text-[#F8FAFC]">{title}</h3>
-      <p className="mt-1 max-w-md text-xs text-[#94A3B8] leading-relaxed">
+      <h3 className="text-sm font-semibold text-[#0F172A]">{title}</h3>
+      <p className="mt-1 max-w-md text-xs text-[#475569] leading-relaxed">
         {message}
       </p>
       {onRetry && (

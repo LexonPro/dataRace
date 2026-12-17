@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConflictCard } from "@/components/ConflictCard";
 import { EmptyState } from "@/components/EmptyState";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { SQLCodeBlock } from "@/components/SQLCodeBlock";
 import {
@@ -21,26 +22,43 @@ export function TestRunDetailPage() {
   const { runId } = useParams<{ runId: string }>();
   const [run, setRun] = React.useState<TestRun | undefined>(undefined);
   const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [exportedNote, setExportedNote] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
+  const loadRun = React.useCallback(async () => {
     if (!runId) {
       setLoading(false);
       return;
     }
     setLoading(true);
-    void dataraceService
-      .getRunById(runId)
-      .then((found) => setRun(found))
-      .finally(() => setLoading(false));
+    setError(null);
+    try {
+      const found = await dataraceService.getRunById(runId);
+      setRun(found);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load run details."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, [runId]);
+
+  React.useEffect(() => {
+    void loadRun();
+  }, [loadRun]);
 
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="h-20 animate-pulse rounded-lg bg-[#171F2E]" />
-        <div className="h-64 animate-pulse rounded-lg bg-[#171F2E]" />
+        <div className="h-20 animate-pulse rounded-lg bg-[#E2E8F0]/70" />
+        <div className="h-64 animate-pulse rounded-lg bg-[#E2E8F0]/70" />
       </div>
     );
+  }
+
+  if (error) {
+    return <ErrorState message={error} onRetry={() => void loadRun()} />;
   }
 
   if (!run) {
@@ -85,9 +103,16 @@ export function TestRunDetailPage() {
             </Button>
             <Button
               size="sm"
-              onClick={() =>
-                void dataraceService.createExport([run.runId], "JSON", run.testName)
-              }
+              onClick={async () => {
+                const res = await dataraceService.createExport(
+                  [run.runId],
+                  "JSON",
+                  run.testName
+                );
+                setExportedNote(
+                  `Downloaded ${res.reportName} (${res.format}, ${res.sizeLabel}).`
+                );
+              }}
             >
               <Download className="h-4 w-4" />
               <span>Export JSON</span>
@@ -96,13 +121,19 @@ export function TestRunDetailPage() {
         }
       />
 
+      {exportedNote && (
+        <div className="rounded-md border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-2.5 text-xs text-[#15803D]">
+          {exportedNote}
+        </div>
+      )}
+
       {/* Summary Metadata Grid */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-[#94A3B8]">Execution Status</CardTitle>
+            <CardTitle className="text-xs text-[#475569]">Execution Status</CardTitle>
           </CardHeader>
-          <CardContent className="flex items-center gap-2">
+          <CardContent className="flex flex-wrap items-center gap-2">
             <RunStatusBadge status={run.status} />
             <RunResultBadge result={run.result} />
           </CardContent>
@@ -110,23 +141,23 @@ export function TestRunDetailPage() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-[#94A3B8]">Engine & Isolation</CardTitle>
+            <CardTitle className="text-xs text-[#475569]">Engine & Isolation</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="text-sm font-medium text-[#F8FAFC]">{run.database}</div>
+            <div className="text-sm font-medium text-[#0F172A]">{run.database}</div>
             <IsolationBadge level={run.isolationLevel} />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-[#94A3B8]">Duration & Schedule</CardTitle>
+            <CardTitle className="text-xs text-[#475569]">Duration & Schedule</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="font-mono text-base font-semibold text-[#F8FAFC]">
+            <div className="font-mono text-base font-semibold text-[#0F172A]">
               {formatDurationMs(run.durationMs)}
             </div>
-            <div className="text-xs text-[#94A3B8]">
+            <div className="text-xs text-[#475569]">
               {run.transactions.length} transactions · {run.scheduleSteps.length} steps
             </div>
           </CardContent>
@@ -134,24 +165,24 @@ export function TestRunDetailPage() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-[#94A3B8]">
+            <CardTitle className="text-xs text-[#475569]">
               Business Invariant ({run.invariantSummary.name})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1 text-xs">
-            <div className="text-[#94A3B8]">
+            <div className="text-[#475569]">
               Expected:{" "}
-              <span className="font-mono text-[#F8FAFC]">
+              <span className="font-mono text-[#0F172A]">
                 {run.invariantSummary.expected}
               </span>
             </div>
-            <div className="text-[#94A3B8]">
+            <div className="text-[#475569]">
               Actual:{" "}
               <span
                 className={
                   run.invariantSummary.passed
-                    ? "font-mono text-[#86EFAC]"
-                    : "font-mono text-[#FCA5A5]"
+                    ? "font-mono font-semibold text-[#15803D]"
+                    : "font-mono font-semibold text-[#B91C1C]"
                 }
               >
                 {run.invariantSummary.actual}
@@ -163,9 +194,9 @@ export function TestRunDetailPage() {
 
       {/* PostgreSQL Database Errors */}
       {run.databaseErrors.length > 0 && (
-        <Card className="border-[#EF4444]/40 bg-[#EF4444]/5">
+        <Card className="border-[#FECACA] bg-[#FEF2F2]">
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm text-[#FCA5A5]">
+            <CardTitle className="flex items-center gap-2 text-sm text-[#B91C1C]">
               <AlertOctagon className="h-4 w-4" />
               PostgreSQL Database Errors Observed
             </CardTitle>
@@ -174,17 +205,17 @@ export function TestRunDetailPage() {
             {run.databaseErrors.map((err) => (
               <div
                 key={`${err.txId}-${err.opId}`}
-                className="rounded-md border border-[#EF4444]/30 bg-[#0B0F19] p-3 text-xs space-y-1"
+                className="rounded-md border border-[#FECACA] bg-[#FFFFFF] p-3 text-xs space-y-1"
               >
                 <div className="flex flex-wrap items-center gap-2 font-mono">
-                  <span className="text-[#FCA5A5] font-semibold">
+                  <span className="text-[#B91C1C] font-semibold">
                     SQLSTATE {err.sqlstate}
                   </span>
-                  <span className="text-[#94A3B8]">
+                  <span className="text-[#475569]">
                     ({err.errorType} on {err.txId})
                   </span>
                 </div>
-                <div className="text-[#F8FAFC]">{err.message}</div>
+                <div className="text-[#0F172A]">{err.message}</div>
               </div>
             ))}
           </CardContent>
@@ -193,7 +224,7 @@ export function TestRunDetailPage() {
 
       {/* Timeline */}
       <div className="space-y-2">
-        <h2 className="text-base font-semibold text-[#F8FAFC]">
+        <h2 className="text-base font-semibold text-[#0F172A]">
           Observed Transaction Timeline
         </h2>
         <TransactionTimeline
@@ -205,7 +236,7 @@ export function TestRunDetailPage() {
       {/* Detected Conflicts */}
       {run.conflicts.length > 0 && (
         <div className="space-y-3">
-          <h2 className="text-base font-semibold text-[#F8FAFC]">
+          <h2 className="text-base font-semibold text-[#0F172A]">
             Detected Conflicts ({run.conflicts.length})
           </h2>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

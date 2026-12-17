@@ -49,7 +49,14 @@ export function RunComparisonPage() {
     void loadRuns();
   }, [loadRuns]);
 
-  const originalId = searchParams.get("original") ?? runs[0]?.runId ?? "run_001";
+  const defaultOrig =
+    runs.find(
+      (orig) =>
+        !orig.isFixedVariant &&
+        runs.some((fix) => fix.isFixedVariant && fix.testId === orig.testId)
+    ) ?? runs[0];
+  const originalId =
+    searchParams.get("original") ?? defaultOrig?.runId ?? "run_001";
   const matchedPair = runs.find(
     (r) =>
       r.isFixedVariant &&
@@ -84,7 +91,7 @@ export function RunComparisonPage() {
       <Card>
         <CardContent className="p-4 grid grid-cols-1 gap-4 md:grid-cols-11 items-end">
           <div className="md:col-span-5 space-y-1.5">
-            <label className="text-xs font-medium text-[#94A3B8]">
+            <label className="text-xs font-medium text-[#475569]">
               Original Run (Baseline / Vulnerable)
             </label>
             <Select
@@ -104,12 +111,12 @@ export function RunComparisonPage() {
             </Select>
           </div>
 
-          <div className="md:col-span-1 flex items-center justify-center pb-2 text-[#94A3B8]">
+          <div className="md:col-span-1 flex items-center justify-center pb-2 text-[#64748B]">
             <ArrowRightLeft className="h-4 w-4" />
           </div>
 
           <div className="md:col-span-5 space-y-1.5">
-            <label className="text-xs font-medium text-[#94A3B8]">
+            <label className="text-xs font-medium text-[#475569]">
               Fixed Run (Candidate Remediation)
             </label>
             <Select
@@ -134,7 +141,7 @@ export function RunComparisonPage() {
       {error ? (
         <ErrorState message={error} onRetry={() => void loadRuns()} />
       ) : loading ? (
-        <div className="h-64 animate-pulse rounded-lg bg-[#171F2E]" />
+        <div className="h-64 animate-pulse rounded-lg bg-[#E2E8F0]/70" />
       ) : !comparison ? (
         <EmptyState
           title="Select two runs to compare"
@@ -151,8 +158,8 @@ export function RunComparisonPage() {
               <Card key={label}>
                 <CardHeader className="pb-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs uppercase tracking-wider text-[#94A3B8]">
-                      {label} · <span className="font-mono">{run.runId}</span>
+                    <span className="text-xs uppercase tracking-wider text-[#64748B]">
+                      {label} · <span className="font-mono font-medium">{run.runId}</span>
                     </span>
                     <div className="flex items-center gap-1.5">
                       <RunStatusBadge status={run.status} />
@@ -162,7 +169,7 @@ export function RunComparisonPage() {
                   <CardTitle className="text-base">{run.testName}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 text-xs">
-                  <div className="flex flex-wrap items-center gap-3 text-[#94A3B8]">
+                  <div className="flex flex-wrap items-center gap-3 text-[#475569]">
                     <span>Variant: {run.variantLabel}</span>
                     <IsolationBadge level={run.isolationLevel} />
                     <span className="font-mono">
@@ -172,17 +179,17 @@ export function RunComparisonPage() {
                       Duration: {formatDurationMs(run.durationMs)}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 rounded border border-[#232D42] bg-[#101522] p-2.5">
+                  <div className="flex items-center gap-2 rounded border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
                     {run.invariantSummary.passed ? (
-                      <CheckCircle2 className="h-4 w-4 text-[#22C55E] shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-[#16A34A] shrink-0" />
                     ) : (
-                      <XCircle className="h-4 w-4 text-[#EF4444] shrink-0" />
+                      <XCircle className="h-4 w-4 text-[#DC2626] shrink-0" />
                     )}
                     <div>
-                      <span className="font-medium text-[#F8FAFC]">
+                      <span className="font-medium text-[#0F172A]">
                         {run.invariantSummary.name}:
                       </span>{" "}
-                      <span className="text-[#94A3B8]">
+                      <span className="text-[#475569]">
                         expected {run.invariantSummary.expected}, observed{" "}
                         {run.invariantSummary.actual}
                       </span>
@@ -200,25 +207,25 @@ export function RunComparisonPage() {
             </CardHeader>
             <CardContent className="space-y-2.5">
               {comparison.conflictDiffs.length === 0 ? (
-                <div className="text-xs text-[#94A3B8]">
+                <div className="text-xs text-[#475569]">
                   Neither selected run reported structural conflicts.
                 </div>
               ) : (
                 comparison.conflictDiffs.map((diff) => (
                   <div
                     key={diff.conflictKey}
-                    className="flex flex-col gap-2 rounded-md border border-[#232D42] bg-[#101522] p-3 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium text-[#F8FAFC]">
+                        <span className="text-sm font-medium text-[#0F172A]">
                           {diff.title}
                         </span>
-                        <span className="font-mono text-xs text-[#94A3B8]">
+                        <span className="font-mono text-xs text-[#475569]">
                           ({diff.recordKey})
                         </span>
                       </div>
-                      <p className="text-xs text-[#94A3B8]">{diff.detail}</p>
+                      <p className="text-xs text-[#475569]">{diff.detail}</p>
                     </div>
                     <DiffStatusBadge status={diff.diffStatus} />
                   </div>
@@ -229,7 +236,7 @@ export function RunComparisonPage() {
 
           {/* SQL Diff per transaction */}
           <div className="space-y-3">
-            <h2 className="text-base font-semibold text-[#F8FAFC]">
+            <h2 className="text-base font-semibold text-[#0F172A]">
               SQL Changes by Transaction
             </h2>
             <div className="space-y-4">
@@ -260,18 +267,18 @@ export function RunComparisonPage() {
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#232D42] text-[#94A3B8]">
+                <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]">
                   <tr>
-                    <th className="py-2 pr-4">Step #</th>
-                    <th className="py-2 pr-4">
+                    <th className="py-2 px-3">Step #</th>
+                    <th className="py-2 px-3">
                       Original ({comparison.originalRun.runId})
                     </th>
-                    <th className="py-2">
+                    <th className="py-2 px-3">
                       Fixed ({comparison.fixedRun.runId})
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#232D42]/70 font-mono">
+                <tbody className="divide-y divide-[#E2E8F0] font-mono">
                   {Array.from({
                     length: Math.max(
                       comparison.originalRun.scheduleSteps.length,
@@ -286,15 +293,15 @@ export function RunComparisonPage() {
                     return (
                       <tr
                         key={`sched-step-${idx + 1}`}
-                        className={differs ? "bg-[#6366F1]/8" : undefined}
+                        className={differs ? "bg-[#EEF2FF]/60" : undefined}
                       >
-                        <td className="py-2 pr-4 text-[#94A3B8]">#{idx + 1}</td>
-                        <td className="py-2 pr-4 text-[#F8FAFC]">
+                        <td className="py-2 px-3 text-[#64748B]">#{idx + 1}</td>
+                        <td className="py-2 px-3 text-[#0F172A]">
                           {origStep
                             ? `${origStep.txId} · ${origStep.opType}`
                             : "—"}
                         </td>
-                        <td className="py-2 text-[#86EFAC]">
+                        <td className="py-2 px-3 font-medium text-[#15803D]">
                           {fixStep
                             ? `${fixStep.txId} · ${fixStep.opType}`
                             : "—"}

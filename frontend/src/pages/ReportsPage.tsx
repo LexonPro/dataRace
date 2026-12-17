@@ -72,8 +72,8 @@ export function ReportsPage() {
       sortable: true,
       cell: (r) => (
         <div className="min-w-[210px]">
-          <div className="font-medium text-[#F8FAFC]">{r.name}</div>
-          <div className="text-xs text-[#94A3B8] line-clamp-1">{r.summary}</div>
+          <div className="font-medium text-[#0F172A]">{r.name}</div>
+          <div className="text-xs text-[#475569] line-clamp-1">{r.summary}</div>
         </div>
       ),
     },
@@ -85,7 +85,7 @@ export function ReportsPage() {
       cell: (r) => (
         <Link
           to={`/runs/${r.runId}`}
-          className="font-mono text-xs text-[#C7D2FE] hover:underline"
+          className="font-mono text-xs font-medium text-[#4338CA] hover:underline"
         >
           {r.runId}
         </Link>
@@ -97,7 +97,7 @@ export function ReportsPage() {
       accessor: (r) => r.createdAt,
       sortable: true,
       cell: (r) => (
-        <span className="font-mono text-xs text-[#94A3B8] whitespace-nowrap">
+        <span className="font-mono text-xs text-[#475569] whitespace-nowrap">
           {formatShortDate(r.createdAt)}
         </span>
       ),
@@ -153,13 +153,13 @@ export function ReportsPage() {
       />
 
       {lastDownload && (
-        <div className="rounded-md border border-[#22C55E]/40 bg-[#22C55E]/10 px-4 py-2.5 text-xs text-[#86EFAC]">
+        <div className="rounded-md border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-2.5 text-xs text-[#15803D]">
           {lastDownload}
         </div>
       )}
 
       <div className="relative max-w-sm">
-        <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#94A3B8]" />
+        <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#64748B]" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}

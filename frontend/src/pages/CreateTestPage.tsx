@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, FlaskConical, Play, Save } from "lucide-react";
+import { AlertCircle, FlaskConical, Play, Save, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
@@ -19,6 +19,95 @@ import { dataraceService } from "@/services/dataraceService";
 import type { IsolationLevel, TestTransactionTemplate } from "@/types/datarace";
 
 const TX_LABELS = ["A", "B", "C", "D"];
+
+interface PresetTemplate {
+  id: string;
+  label: string;
+  name: string;
+  description: string;
+  isolationLevel: IsolationLevel;
+  invariantRule: string;
+  setupSql: string;
+  transactions: TestTransactionTemplate[];
+}
+
+const SCENARIO_PRESETS: PresetTemplate[] = [
+  {
+    id: "double_withdrawal",
+    label: "Double Withdrawal",
+    name: "Account Double Withdrawal Race",
+    description:
+      "Two concurrent ATM requests read balance = 100 and each attempt to withdraw 80.",
+    isolationLevel: "READ COMMITTED",
+    invariantRule: "accounts.balance >= 0 AND at most one withdrawal commits cleanly",
+    setupSql:
+      "CREATE TABLE IF NOT EXISTS accounts (id INT PRIMARY KEY, balance INT NOT NULL);\nINSERT INTO accounts (id, balance) VALUES (1, 100) ON CONFLICT (id) DO UPDATE SET balance = 100;",
+    transactions: [
+      {
+        id: "tx_a",
+        label: "Transaction A",
+        name: "T1_Withdraw80",
+        sql: "-- Transaction A\nBEGIN;\nSELECT balance FROM accounts WHERE id = 1;\nUPDATE accounts SET balance = balance - 80 WHERE id = 1;\nCOMMIT;",
+      },
+      {
+        id: "tx_b",
+        label: "Transaction B",
+        name: "T2_Withdraw80",
+        sql: "-- Transaction B\nBEGIN;\nSELECT balance FROM accounts WHERE id = 1;\nUPDATE accounts SET balance = balance - 80 WHERE id = 1;\nCOMMIT;",
+      },
+    ],
+  },
+  {
+    id: "inventory_oversell",
+    label: "Inventory Oversell",
+    name: "Flash Sale Inventory Race",
+    description:
+      "Two concurrent checkouts verify stock = 1 before decrementing products.stock.",
+    isolationLevel: "READ COMMITTED",
+    invariantRule: "products.stock >= 0 AND COUNT(orders) <= 1",
+    setupSql:
+      "CREATE TABLE IF NOT EXISTS products (id INT PRIMARY KEY, name TEXT NOT NULL, stock INT NOT NULL);\nINSERT INTO products (id, name, stock) VALUES (1, 'Limited GPU', 1) ON CONFLICT (id) DO UPDATE SET stock = 1;",
+    transactions: [
+      {
+        id: "tx_a",
+        label: "Transaction A",
+        name: "T1_BuyerA",
+        sql: "BEGIN;\nSELECT stock FROM products WHERE id = 1;\nUPDATE products SET stock = stock - 1 WHERE id = 1;\nCOMMIT;",
+      },
+      {
+        id: "tx_b",
+        label: "Transaction B",
+        name: "T2_BuyerB",
+        sql: "BEGIN;\nSELECT stock FROM products WHERE id = 1;\nUPDATE products SET stock = stock - 1 WHERE id = 1;\nCOMMIT;",
+      },
+    ],
+  },
+  {
+    id: "write_skew",
+    label: "Write Skew",
+    name: "On-Call Schedule Write Skew",
+    description:
+      "Disjoint row updates under Snapshot Isolation violate shift coverage invariant.",
+    isolationLevel: "REPEATABLE READ",
+    invariantRule: "SELECT COUNT(*) >= 1 FROM on_call WHERE on_shift = TRUE",
+    setupSql:
+      "CREATE TABLE IF NOT EXISTS on_call (id INT PRIMARY KEY, doctor TEXT NOT NULL, on_shift BOOLEAN NOT NULL);\nINSERT INTO on_call VALUES (1, 'Dr. Alice', TRUE), (2, 'Dr. Bob', TRUE) ON CONFLICT (id) DO UPDATE SET on_shift = TRUE;",
+    transactions: [
+      {
+        id: "tx_a",
+        label: "Transaction A",
+        name: "T1_DrAlice",
+        sql: "BEGIN ISOLATION LEVEL REPEATABLE READ;\nSELECT COUNT(*) FROM on_call WHERE on_shift = TRUE;\nUPDATE on_call SET on_shift = FALSE WHERE id = 1;\nCOMMIT;",
+      },
+      {
+        id: "tx_b",
+        label: "Transaction B",
+        name: "T2_DrBob",
+        sql: "BEGIN ISOLATION LEVEL REPEATABLE READ;\nSELECT COUNT(*) FROM on_call WHERE on_shift = TRUE;\nUPDATE on_call SET on_shift = FALSE WHERE id = 2;\nCOMMIT;",
+      },
+    ],
+  },
+];
 
 function makeTransactionEditor(index: number): TestTransactionTemplate {
   const letter = TX_LABELS[index] ?? String(index + 1);
@@ -50,11 +139,31 @@ export function CreateTestPage() {
   ]);
 
   const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [savedNotice, setSavedNotice] = React.useState<string | null>(null);
   const [confirmDiscardOpen, setConfirmDiscardOpen] = React.useState(false);
 
+  React.useEffect(() => {
+    void dataraceService.getSettings().then((s) => {
+      setIsolationLevel(s.defaultIsolationLevel);
+    });
+  }, []);
+
   const isDirty = name.trim().length > 0 || description.trim().length > 0;
+
+  const applyPreset = (preset: PresetTemplate) => {
+    setName(preset.name);
+    setDescription(preset.description);
+    setIsolationLevel(preset.isolationLevel);
+    setConcurrentCount(preset.transactions.length);
+    setInvariantRule(preset.invariantRule);
+    setSetupSql(preset.setupSql);
+    setTxEditors(preset.transactions.map((t) => ({ ...t })));
+    setErrors({});
+    setSubmitError(null);
+    setSavedNotice(null);
+  };
 
   const handleCountChange = (val: string) => {
     const count = Number(val);
@@ -92,6 +201,7 @@ export function CreateTestPage() {
     if (!validate()) return;
     setSubmitting(true);
     setSavedNotice(null);
+    setSubmitError(null);
     try {
       const created = await dataraceService.createTest({
         name: name.trim(),
@@ -111,6 +221,10 @@ export function CreateTestPage() {
         return;
       }
       setSavedNotice(`Saved scenario "${created.name}" (${created.testId}) locally.`);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Failed to save scenario."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -128,9 +242,37 @@ export function CreateTestPage() {
         }
       />
 
+      {/* Preset Bar */}
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-3">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] mr-1">
+          <Sparkles className="h-3.5 w-3.5 text-[#4F46E5]" />
+          Load Preset:
+        </span>
+        {SCENARIO_PRESETS.map((preset) => (
+          <Button
+            key={preset.id}
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => applyPreset(preset)}
+          >
+            {preset.label}
+          </Button>
+        ))}
+      </div>
+
       {savedNotice && (
-        <div className="rounded-md border border-[#22C55E]/40 bg-[#22C55E]/10 px-4 py-3 text-xs text-[#86EFAC]">
+        <div className="rounded-md border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 text-xs text-[#15803D]">
           {savedNotice}
+        </div>
+      )}
+
+      {submitError && (
+        <div
+          role="alert"
+          className="rounded-md border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#B91C1C]"
+        >
+          {submitError}
         </div>
       )}
 
@@ -141,7 +283,7 @@ export function CreateTestPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="test-name" className="text-xs font-medium text-[#F8FAFC]">
+              <label htmlFor="test-name" className="text-xs font-medium text-[#0F172A]">
                 Test Name
               </label>
               <Input
@@ -151,7 +293,7 @@ export function CreateTestPage() {
                 placeholder="e.g., Account Double Withdrawal Race"
               />
               {errors.name && (
-                <p className="flex items-center gap-1 text-xs text-[#FCA5A5]">
+                <p className="flex items-center gap-1 text-xs text-[#B91C1C]">
                   <AlertCircle className="h-3.5 w-3.5" />
                   {errors.name}
                 </p>
@@ -159,7 +301,7 @@ export function CreateTestPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="test-desc" className="text-xs font-medium text-[#F8FAFC]">
+              <label htmlFor="test-desc" className="text-xs font-medium text-[#0F172A]">
                 Description
               </label>
               <Textarea
@@ -169,7 +311,7 @@ export function CreateTestPage() {
                 placeholder="Describe expected behavior when transactions interleave..."
               />
               {errors.description && (
-                <p className="flex items-center gap-1 text-xs text-[#FCA5A5]">
+                <p className="flex items-center gap-1 text-xs text-[#B91C1C]">
                   <AlertCircle className="h-3.5 w-3.5" />
                   {errors.description}
                 </p>
@@ -178,14 +320,14 @@ export function CreateTestPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#F8FAFC]">
+                <label className="text-xs font-medium text-[#0F172A]">
                   Database Engine
                 </label>
-                <Input value="PostgreSQL 16" readOnly className="text-[#94A3B8]" />
+                <Input value="PostgreSQL 16" readOnly className="bg-[#F8FAFC] text-[#475569]" />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#F8FAFC]">
+                <label className="text-xs font-medium text-[#0F172A]">
                   Concurrent Transactions
                 </label>
                 <Select
@@ -204,7 +346,7 @@ export function CreateTestPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#F8FAFC]">
+                <label className="text-xs font-medium text-[#0F172A]">
                   Isolation Level
                 </label>
                 <Select
@@ -227,14 +369,14 @@ export function CreateTestPage() {
             </div>
 
             {isolationLevel === "READ UNCOMMITTED" && (
-              <div className="rounded-md border border-[#F59E0B]/35 bg-[#F59E0B]/10 p-3 text-xs text-[#FCD34D]">
-                Note: PostgreSQL treats <span className="font-mono">READ UNCOMMITTED</span>{" "}
-                identically to <span className="font-mono">READ COMMITTED</span>; dirty reads cannot occur.
+              <div className="rounded-md border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs text-[#B45309]">
+                Note: PostgreSQL treats <span className="font-mono font-semibold">READ UNCOMMITTED</span>{" "}
+                identically to <span className="font-mono font-semibold">READ COMMITTED</span>; dirty reads cannot occur.
               </div>
             )}
 
             <div className="space-y-1.5">
-              <label htmlFor="invariant-rule" className="text-xs font-medium text-[#F8FAFC]">
+              <label htmlFor="invariant-rule" className="text-xs font-medium text-[#0F172A]">
                 Business Invariant Rule
               </label>
               <Input
@@ -244,12 +386,12 @@ export function CreateTestPage() {
                 className="font-mono text-xs"
               />
               {errors.invariantRule && (
-                <p className="text-xs text-[#FCA5A5]">{errors.invariantRule}</p>
+                <p className="text-xs text-[#B91C1C]">{errors.invariantRule}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#F8FAFC]">
+              <label className="text-xs font-medium text-[#0F172A]">
                 Setup & Seed SQL
               </label>
               <SQLCodeBlock
@@ -260,7 +402,7 @@ export function CreateTestPage() {
                 minHeight="110px"
               />
               {errors.setupSql && (
-                <p className="text-xs text-[#FCA5A5]">{errors.setupSql}</p>
+                <p className="text-xs text-[#B91C1C]">{errors.setupSql}</p>
               )}
             </div>
           </CardContent>
@@ -269,21 +411,21 @@ export function CreateTestPage() {
         <Card className="h-fit">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FlaskConical className="h-4 w-4 text-[#6366F1]" />
+              <FlaskConical className="h-4 w-4 text-[#4F46E5]" />
               <span>Simulation Notice</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 text-xs text-[#94A3B8] leading-relaxed">
+          <CardContent className="space-y-3 text-xs text-[#475569] leading-relaxed">
             <p>
-              Clicking <strong className="text-[#F8FAFC]">Run (Simulated)</strong>{" "}
+              Clicking <strong className="text-[#0F172A]">Run (Simulated)</strong>{" "}
               executes a deterministic client-side simulation that stores a new{" "}
-              <span className="font-mono text-[#F8FAFC]">Test</span> and{" "}
-              <span className="font-mono text-[#F8FAFC]">TestRun</span> in browser storage so you can inspect traces immediately.
+              <span className="font-mono text-[#0F172A]">Test</span> and{" "}
+              <span className="font-mono text-[#0F172A]">TestRun</span> in browser storage so you can inspect traces immediately.
             </p>
             <p>
-              Notice how adding <span className="font-mono text-[#86EFAC]">SELECT ... FOR UPDATE</span>{" "}
-              or selecting <span className="font-mono text-[#86EFAC]">SERIALIZABLE</span>{" "}
-              changes the simulated detection verdict.
+              Adding <span className="font-mono font-medium text-[#15803D]">SELECT ... FOR UPDATE</span>{" "}
+              or choosing <span className="font-mono font-medium text-[#15803D]">SERIALIZABLE</span>{" "}
+              switches the simulated outcome from conflict detected to passed.
             </p>
             <div className="flex flex-col gap-2 pt-2">
               <Button
@@ -320,7 +462,7 @@ export function CreateTestPage() {
 
       {/* Transaction SQL Editors */}
       <div className="space-y-3">
-        <h2 className="text-base font-semibold text-[#F8FAFC]">
+        <h2 className="text-base font-semibold text-[#0F172A]">
           Concurrent Transaction SQL ({txEditors.length} Sessions)
         </h2>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -340,7 +482,7 @@ export function CreateTestPage() {
                 }
               />
               {errors[`tx_${idx}`] && (
-                <p className="text-xs text-[#FCA5A5]">{errors[`tx_${idx}`]}</p>
+                <p className="text-xs text-[#B91C1C]">{errors[`tx_${idx}`]}</p>
               )}
             </div>
           ))}

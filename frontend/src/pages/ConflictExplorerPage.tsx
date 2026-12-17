@@ -59,7 +59,7 @@ function ActorSequenceDiagram({ steps }: { steps: SequenceStep[] }) {
   const pgIdx = actors.indexOf("PostgreSQL");
 
   return (
-    <div className="overflow-x-auto rounded-md border border-[#232D42] bg-[#0B0F19] p-3">
+    <div className="overflow-x-auto rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3">
       <div className="min-w-[560px] space-y-2.5">
         {/* Actor header boxes */}
         <div
@@ -72,8 +72,8 @@ function ActorSequenceDiagram({ steps }: { steps: SequenceStep[] }) {
               className={cn(
                 "rounded border px-2.5 py-1.5 text-center font-mono text-xs font-semibold",
                 actor === "PostgreSQL"
-                  ? "border-[#6366F1]/45 bg-[#6366F1]/12 text-[#C7D2FE]"
-                  : "border-[#232D42] bg-[#151B29] text-[#F8FAFC]"
+                  ? "border-[#C7D2FE] bg-[#EEF2FF] text-[#3730A3]"
+                  : "border-[#CBD5E1] bg-[#FFFFFF] text-[#0F172A]"
               )}
             >
               {actor}
@@ -98,10 +98,10 @@ function ActorSequenceDiagram({ steps }: { steps: SequenceStep[] }) {
                 className={cn(
                   "rounded-md border px-3 py-2 text-xs",
                   s.highlight === "conflict"
-                    ? "border-[#EF4444]/40 bg-[#EF4444]/10"
+                    ? "border-[#FECACA] bg-[#FEF2F2]"
                     : s.highlight === "fix"
-                    ? "border-[#22C55E]/40 bg-[#22C55E]/10"
-                    : "border-[#232D42]/80 bg-[#101522]"
+                    ? "border-[#BBF7D0] bg-[#F0FDF4]"
+                    : "border-[#E2E8F0] bg-[#FFFFFF]"
                 )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
@@ -109,11 +109,11 @@ function ActorSequenceDiagram({ steps }: { steps: SequenceStep[] }) {
                     <Badge variant="outline" className="font-mono text-[10px]">
                       Step #{s.step}
                     </Badge>
-                    <span className="font-mono font-semibold text-[#F8FAFC]">
+                    <span className="font-mono font-semibold text-[#0F172A]">
                       {s.actor}
                     </span>
-                    <ArrowRight className="h-3 w-3 text-[#94A3B8]" />
-                    <span className="font-mono text-[#C7D2FE]">{s.target}</span>
+                    <ArrowRight className="h-3 w-3 text-[#64748B]" />
+                    <span className="font-mono text-[#4338CA]">{s.target}</span>
                   </div>
                   <span className="font-mono text-[10px] text-[#64748B]">
                     Lane {leftCol + 1} → {rightCol + 1}
@@ -123,10 +123,10 @@ function ActorSequenceDiagram({ steps }: { steps: SequenceStep[] }) {
                   className={cn(
                     "font-mono text-[11px] leading-relaxed",
                     s.highlight === "conflict"
-                      ? "text-[#FCA5A5]"
+                      ? "text-[#B91C1C]"
                       : s.highlight === "fix"
-                      ? "text-[#86EFAC]"
-                      : "text-[#94A3B8]"
+                      ? "text-[#15803D]"
+                      : "text-[#475569]"
                   )}
                 >
                   {s.message}
@@ -240,7 +240,7 @@ export function ConflictExplorerPage() {
       {/* Filter toolbar */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative w-full lg:max-w-xs">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#94A3B8]" />
+          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#64748B]" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -319,7 +319,7 @@ export function ConflictExplorerPage() {
       {error ? (
         <ErrorState message={error} onRetry={() => void loadConflicts()} />
       ) : loading ? (
-        <div className="h-72 animate-pulse rounded-lg bg-[#171F2E]" />
+        <div className="h-72 animate-pulse rounded-lg bg-[#E2E8F0]/70" />
       ) : filtered.length === 0 ? (
         <EmptyState
           title="No matching conflicts"
@@ -352,7 +352,7 @@ export function ConflictExplorerPage() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs text-[#94A3B8]">
+                        <span className="font-mono text-xs text-[#64748B]">
                           {activeConflict.conflictId} · {activeConflict.runId}
                         </span>
                         <SeverityBadge severity={activeConflict.severity} />
@@ -368,26 +368,26 @@ export function ConflictExplorerPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <p className="text-sm text-[#F8FAFC] leading-relaxed">
+                  <p className="text-sm text-[#0F172A] leading-relaxed">
                     {activeConflict.plainExplanation}
                   </p>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-                    <div className="rounded border border-[#232D42] bg-[#101522] p-3">
-                      <div className="text-[#94A3B8]">Target Record</div>
-                      <div className="mt-1 font-mono text-[#F8FAFC]">
+                    <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                      <div className="text-[#475569]">Target Record</div>
+                      <div className="mt-1 font-mono font-medium text-[#0F172A]">
                         {activeConflict.recordKey}
                       </div>
                     </div>
-                    <div className="rounded border border-[#232D42] bg-[#101522] p-3">
-                      <div className="text-[#94A3B8]">Transactions</div>
-                      <div className="mt-1 font-mono text-[#F8FAFC]">
+                    <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                      <div className="text-[#475569]">Transactions</div>
+                      <div className="mt-1 font-mono font-medium text-[#0F172A]">
                         {activeConflict.transactions.join(", ")}
                       </div>
                     </div>
-                    <div className="rounded border border-[#232D42] bg-[#101522] p-3">
-                      <div className="text-[#94A3B8]">Conflicting Ops</div>
-                      <div className="mt-1 font-mono text-[#FCA5A5]">
+                    <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                      <div className="text-[#475569]">Conflicting Ops</div>
+                      <div className="mt-1 font-mono font-medium text-[#B91C1C]">
                         {activeConflict.conflictingOpIds.join(" ↔ ")}
                       </div>
                     </div>
@@ -395,7 +395,7 @@ export function ConflictExplorerPage() {
 
                   {/* Sequence Diagram */}
                   <div className="space-y-2">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
                       Transaction Sequence Diagram
                     </div>
                     <ActorSequenceDiagram steps={activeConflict.sequenceDiagram} />
@@ -403,12 +403,12 @@ export function ConflictExplorerPage() {
 
                   {/* Row Before / After / Expected */}
                   <div className="space-y-2">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
                       Row State Comparison ({activeConflict.table})
                     </div>
-                    <div className="overflow-x-auto rounded-md border border-[#232D42]">
+                    <div className="overflow-x-auto rounded-md border border-[#E2E8F0]">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-[#232D42] bg-[#101522] text-[#94A3B8]">
+                        <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]">
                           <tr>
                             <th className="px-3 py-2">Column</th>
                             <th className="px-3 py-2">Initial Before</th>
@@ -416,28 +416,28 @@ export function ConflictExplorerPage() {
                             <th className="px-3 py-2">Invariant Expected</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#232D42]/70 font-mono">
+                        <tbody className="divide-y divide-[#E2E8F0] font-mono">
                           {rowKeys.map((k) => {
                             const obs = activeConflict.rowAfter[k];
                             const exp = activeConflict.expectedRow[k];
                             const mismatch = String(obs) !== String(exp);
                             return (
-                              <tr key={k} className="bg-[#0B0F19]">
-                                <td className="px-3 py-2 text-[#94A3B8]">{k}</td>
-                                <td className="px-3 py-2 text-[#F8FAFC]">
+                              <tr key={k} className="bg-[#FFFFFF]">
+                                <td className="px-3 py-2 text-[#475569]">{k}</td>
+                                <td className="px-3 py-2 text-[#0F172A]">
                                   {String(activeConflict.rowBefore[k] ?? "—")}
                                 </td>
                                 <td
                                   className={cn(
                                     "px-3 py-2",
                                     mismatch
-                                      ? "text-[#FCA5A5] font-semibold"
-                                      : "text-[#F8FAFC]"
+                                      ? "text-[#B91C1C] font-semibold"
+                                      : "text-[#0F172A]"
                                   )}
                                 >
                                   {String(obs ?? "—")}
                                 </td>
-                                <td className="px-3 py-2 text-[#86EFAC]">
+                                <td className="px-3 py-2 font-medium text-[#15803D]">
                                   {String(exp ?? "—")}
                                 </td>
                               </tr>
@@ -449,12 +449,12 @@ export function ConflictExplorerPage() {
                   </div>
 
                   {/* Suggested Fix */}
-                  <div className="rounded-lg border border-[#22C55E]/30 bg-[#22C55E]/5 p-4 space-y-3">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-[#86EFAC]">
+                  <div className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-4 space-y-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#15803D]">
                       <ShieldCheck className="h-4 w-4" />
                       <span>Suggested Fix: {activeConflict.suggestedFixTitle}</span>
                     </div>
-                    <p className="text-xs text-[#94A3B8] leading-relaxed">
+                    <p className="text-xs text-[#475569] leading-relaxed">
                       {activeConflict.suggestedFixExplanation}
                     </p>
                     <SQLCodeBlock

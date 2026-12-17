@@ -85,28 +85,28 @@ function DataRaceLogo() {
         width="26"
         height="26"
         rx="6"
-        fill="#151B29"
-        stroke="#232D42"
+        fill="#EEF2FF"
+        stroke="#C7D2FE"
       />
       <path
         d="M6 9H12L16 19H22"
-        stroke="#6366F1"
+        stroke="#4F46E5"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M6 19H12L16 9H22"
-        stroke="#94A3B8"
+        stroke="#475569"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="14" cy="14" r="2.2" fill="#F59E0B" />
-      <circle cx="7" cy="9" r="1.6" fill="#F8FAFC" />
-      <circle cx="7" cy="19" r="1.6" fill="#F8FAFC" />
-      <circle cx="21" cy="9" r="1.6" fill="#22C55E" />
-      <circle cx="21" cy="19" r="1.6" fill="#EF4444" />
+      <circle cx="14" cy="14" r="2.2" fill="#D97706" />
+      <circle cx="7" cy="9" r="1.6" fill="#0F172A" />
+      <circle cx="7" cy="19" r="1.6" fill="#0F172A" />
+      <circle cx="21" cy="9" r="1.6" fill="#16A34A" />
+      <circle cx="21" cy="19" r="1.6" fill="#DC2626" />
     </svg>
   );
 }
@@ -125,26 +125,26 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const renderNavContent = (isCompact: boolean) => (
-    <div className="flex h-full flex-col bg-[#101522] border-r border-[#232D42]">
+    <div className="flex h-full flex-col bg-[#FFFFFF] border-r border-[#E2E8F0]">
       {/* Brand header */}
       <div
         className={cn(
-          "flex h-14 items-center border-b border-[#232D42] px-3.5",
+          "flex h-14 items-center border-b border-[#E2E8F0] px-3.5",
           isCompact ? "justify-center" : "justify-between gap-2"
         )}
       >
         <NavLink
           to="/"
           onClick={onCloseMobile}
-          className="flex items-center gap-2.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1] rounded"
+          className="flex items-center gap-2.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] rounded"
         >
           <DataRaceLogo />
           {!isCompact && (
             <div className="min-w-0">
-              <div className="text-sm font-semibold tracking-tight text-[#F8FAFC] leading-tight">
+              <div className="text-sm font-semibold tracking-tight text-[#0F172A] leading-tight">
                 DataRace
               </div>
-              <div className="text-[11px] text-[#94A3B8] truncate leading-tight">
+              <div className="text-[11px] text-[#475569] truncate leading-tight">
                 Database Concurrency Analyzer
               </div>
             </div>
@@ -156,7 +156,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="rounded-md p-1 text-[#94A3B8] hover:bg-[#151B29] hover:text-[#F8FAFC] md:hidden"
+            className="rounded-md p-1 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] md:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -185,11 +185,11 @@ export function Sidebar({
                     onClick={onCloseMobile}
                     className={({ isActive }) =>
                       cn(
-                        "group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]",
+                        "group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]",
                         isCompact && "justify-center px-2",
                         isActive
-                          ? "bg-[#6366F1]/14 text-[#F8FAFC] border border-[#6366F1]/35"
-                          : "border border-transparent text-[#94A3B8] hover:bg-[#151B29] hover:text-[#F8FAFC]"
+                          ? "bg-[#EEF2FF] text-[#3730A3] border border-[#C7D2FE]"
+                          : "border border-transparent text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
                       )
                     }
                   >
@@ -217,10 +217,10 @@ export function Sidebar({
       </nav>
 
       {/* Collapse footer (desktop) */}
-      <div className="hidden md:flex items-center justify-between border-t border-[#232D42] p-2.5">
+      <div className="hidden md:flex items-center justify-between border-t border-[#E2E8F0] p-2.5">
         {!isCompact && (
-          <span className="px-1.5 font-mono text-[11px] text-[#94A3B8]">
-            Stage 1 · v0.1.0
+          <span className="px-1.5 font-mono text-[11px] text-[#64748B]">
+            Light · v0.2.0
           </span>
         )}
         <button
@@ -228,7 +228,7 @@ export function Sidebar({
           onClick={onToggleCollapse}
           aria-label={isCompact ? "Expand sidebar" : "Collapse sidebar"}
           className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-md border border-[#232D42] bg-[#151B29] text-[#94A3B8] hover:border-[#32405C] hover:text-[#F8FAFC] transition-colors cursor-pointer",
+            "flex h-8 w-8 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A] transition-colors cursor-pointer",
             isCompact && "mx-auto"
           )}
         >
@@ -258,11 +258,11 @@ export function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="fixed inset-0 bg-black/70"
+            className="fixed inset-0 bg-[#0F172A]/40"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="fixed inset-y-0 left-0 w-64 max-w-[85vw] z-10">
+          <aside className="fixed inset-y-0 left-0 w-64 max-w-[85vw] z-10 shadow-xl">
             {renderNavContent(false)}
           </aside>
         </div>

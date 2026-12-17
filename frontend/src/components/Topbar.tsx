@@ -134,37 +134,37 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
     searchResults.conflicts.length;
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[#232D42] bg-[#0B0F19]/95 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-[#FFFFFF]/95 px-4 backdrop-blur sm:px-6">
       {/* Left: mobile menu + breadcrumb */}
       <div className="flex flex-1 items-center gap-2.5 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open navigation drawer"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#232D42] bg-[#151B29] text-[#94A3B8] hover:text-[#F8FAFC] md:hidden"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] md:hidden"
         >
           <Menu className="h-4 w-4" />
         </button>
 
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 text-xs text-[#94A3B8] min-w-0 overflow-hidden"
+          className="flex items-center gap-1.5 text-xs text-[#475569] min-w-0 overflow-hidden"
         >
-          <Link to="/" className="hidden lg:inline shrink-0 hover:text-[#F8FAFC]">
+          <Link to="/" className="hidden lg:inline shrink-0 hover:text-[#0F172A]">
             DataRace
           </Link>
-          <ChevronRight className="hidden lg:inline h-3.5 w-3.5 shrink-0 text-[#64748B]" />
-          <span className="hidden lg:inline shrink-0 text-[#94A3B8]">
+          <ChevronRight className="hidden lg:inline h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+          <span className="hidden lg:inline shrink-0 text-[#64748B]">
             {routeInfo.section}
           </span>
-          <ChevronRight className="hidden lg:inline h-3.5 w-3.5 shrink-0 text-[#64748B]" />
-          <span className="font-medium text-[#F8FAFC] truncate">
+          <ChevronRight className="hidden lg:inline h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+          <span className="font-medium text-[#0F172A] truncate">
             {routeInfo.label}
           </span>
           {runIdSegment && (
             <>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#64748B]" />
-              <span className="font-mono text-[#C7D2FE] truncate">
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+              <span className="font-mono text-[#4338CA] truncate">
                 {runIdSegment}
               </span>
             </>
@@ -178,7 +178,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
         <div ref={searchRef} className="relative">
           <div className="relative flex items-center">
             <Search
-              className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#94A3B8]"
+              className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#64748B]"
               aria-hidden="true"
             />
             <input
@@ -191,14 +191,14 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
               }}
               placeholder="Search runs, SQL conflicts..."
               aria-label="Global search"
-              className="h-8 w-36 rounded-md border border-[#232D42] bg-[#151B29] pl-8 pr-7 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#6366F1] sm:w-44 lg:w-64"
+              className="h-8 w-36 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] pl-8 pr-7 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#4F46E5] sm:w-44 lg:w-64"
             />
             {searchQuery && (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2 text-[#94A3B8] hover:text-[#F8FAFC]"
+                className="absolute right-2 text-[#64748B] hover:text-[#0F172A]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -206,9 +206,9 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
           </div>
 
           {searchOpen && searchQuery.trim().length > 0 && (
-            <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-[#232D42] bg-[#151B29] p-2 shadow-xl z-40">
+            <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-2 shadow-xl z-40">
               {totalSearchHits === 0 ? (
-                <div className="px-3 py-4 text-center text-xs text-[#94A3B8]">
+                <div className="px-3 py-4 text-center text-xs text-[#64748B]">
                   No runs, tests, or conflicts match &ldquo;{searchQuery}&rdquo;.
                 </div>
               ) : (
@@ -226,12 +226,12 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                             navigate(`/runs/${run.runId}`);
                             setSearchOpen(false);
                           }}
-                          className="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-[#171F2E] cursor-pointer"
+                          className="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-[#F1F5F9] cursor-pointer"
                         >
-                          <span className="truncate text-[#F8FAFC]">
+                          <span className="truncate text-[#0F172A]">
                             {run.testName}
                           </span>
-                          <span className="font-mono text-[11px] text-[#94A3B8] shrink-0">
+                          <span className="font-mono text-[11px] text-[#475569] shrink-0">
                             {run.runId}
                           </span>
                         </button>
@@ -252,9 +252,9 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                             navigate(`/conflicts?id=${c.conflictId}`);
                             setSearchOpen(false);
                           }}
-                          className="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-[#171F2E] cursor-pointer"
+                          className="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-[#F1F5F9] cursor-pointer"
                         >
-                          <span className="truncate text-[#F8FAFC]">{c.title}</span>
+                          <span className="truncate text-[#0F172A]">{c.title}</span>
                           <Badge variant="warning" className="text-[10px] px-1.5 py-0">
                             {c.table}
                           </Badge>
@@ -276,10 +276,10 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                             navigate(`/history?test=${t.testId}`);
                             setSearchOpen(false);
                           }}
-                          className="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-[#171F2E] cursor-pointer"
+                          className="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-[#F1F5F9] cursor-pointer"
                         >
-                          <span className="truncate text-[#F8FAFC]">{t.name}</span>
-                          <span className="font-mono text-[10px] text-[#94A3B8]">
+                          <span className="truncate text-[#0F172A]">{t.name}</span>
+                          <span className="font-mono text-[10px] text-[#475569]">
                             {t.isolationLevel}
                           </span>
                         </button>
@@ -298,7 +298,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
             <Link
               to="/docs"
               aria-label="Documentation"
-              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#232D42] bg-[#151B29] text-[#94A3B8] hover:border-[#32405C] hover:text-[#F8FAFC]"
+              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
             >
               <BookOpen className="h-4 w-4" />
             </Link>
@@ -315,20 +315,20 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
               setProfileOpen(false);
             }}
             aria-label="Notifications"
-            className="relative inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#232D42] bg-[#151B29] text-[#94A3B8] hover:border-[#32405C] hover:text-[#F8FAFC] cursor-pointer"
+            className="relative inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] hover:text-[#0F172A] cursor-pointer"
           >
             <Bell className="h-4 w-4" />
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#6366F1] px-1 text-[10px] font-semibold text-[#F8FAFC]">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#4F46E5] px-1 text-[10px] font-semibold text-[#FFFFFF]">
                 {unreadCount}
               </span>
             )}
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-[#232D42] bg-[#151B29] shadow-xl z-40">
-              <div className="flex items-center justify-between border-b border-[#232D42] px-3.5 py-2.5">
-                <span className="text-xs font-semibold text-[#F8FAFC]">
+            <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] shadow-xl z-40">
+              <div className="flex items-center justify-between border-b border-[#E2E8F0] px-3.5 py-2.5">
+                <span className="text-xs font-semibold text-[#0F172A]">
                   Analyzer Alerts
                 </span>
                 {unreadCount > 0 && (
@@ -339,13 +339,13 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                         prev.map((n) => ({ ...n, read: true }))
                       )
                     }
-                    className="text-[11px] text-[#C7D2FE] hover:underline cursor-pointer"
+                    className="text-[11px] font-medium text-[#4F46E5] hover:underline cursor-pointer"
                   >
                     Mark all read
                   </button>
                 )}
               </div>
-              <div className="max-h-72 overflow-y-auto divide-y divide-[#232D42]/70">
+              <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E8F0]">
                 {notifications.map((n) => (
                   <button
                     key={n.id}
@@ -361,13 +361,13 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                       }
                       setNotifOpen(false);
                     }}
-                    className="flex w-full flex-col gap-1 px-3.5 py-2.5 text-left hover:bg-[#171F2E] cursor-pointer"
+                    className="flex w-full flex-col gap-1 px-3.5 py-2.5 text-left hover:bg-[#F8FAFC] cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={cn(
                           "text-xs font-medium",
-                          n.read ? "text-[#94A3B8]" : "text-[#F8FAFC]"
+                          n.read ? "text-[#64748B]" : "text-[#0F172A]"
                         )}
                       >
                         {n.title}
@@ -376,7 +376,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                         {formatShortDate(n.timestamp)}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#94A3B8] line-clamp-2">
+                    <p className="text-[11px] text-[#475569] line-clamp-2">
                       {n.description}
                     </p>
                   </button>
@@ -395,43 +395,43 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
               setNotifOpen(false);
             }}
             aria-label="Open profile menu"
-            className="inline-flex h-8 items-center gap-2 rounded-md border border-[#232D42] bg-[#151B29] px-2 text-xs text-[#F8FAFC] hover:border-[#32405C] cursor-pointer"
+            className="inline-flex h-8 items-center gap-2 rounded-md border border-[#E2E8F0] bg-[#FFFFFF] px-2 text-xs text-[#0F172A] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] cursor-pointer"
           >
-            <span className="flex h-5 w-5 items-center justify-center rounded bg-[#6366F1]/25 text-[11px] font-semibold text-[#C7D2FE]">
+            <span className="flex h-5 w-5 items-center justify-center rounded bg-[#EEF2FF] text-[11px] font-semibold text-[#4338CA]">
               LP
             </span>
             <span className="hidden sm:inline font-medium">Developer</span>
           </button>
 
           {profileOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-lg border border-[#232D42] bg-[#151B29] p-1.5 shadow-xl z-40">
-              <div className="border-b border-[#232D42] px-2.5 py-2 mb-1">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#F8FAFC]">
-                  <User className="h-3.5 w-3.5 text-[#6366F1]" />
+            <div className="absolute right-0 mt-2 w-56 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-1.5 shadow-xl z-40">
+              <div className="border-b border-[#E2E8F0] px-2.5 py-2 mb-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#0F172A]">
+                  <User className="h-3.5 w-3.5 text-[#4F46E5]" />
                   <span>LexonPro</span>
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-[#94A3B8]">
+                <div className="mt-0.5 font-mono text-[11px] text-[#475569]">
                   PostgreSQL · datarace_test
                 </div>
               </div>
               <Link
                 to="/settings"
                 onClick={() => setProfileOpen(false)}
-                className="block rounded px-2.5 py-1.5 text-xs text-[#94A3B8] hover:bg-[#171F2E] hover:text-[#F8FAFC]"
+                className="block rounded px-2.5 py-1.5 text-xs text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
               >
                 Workspace Settings
               </Link>
               <Link
                 to="/exports"
                 onClick={() => setProfileOpen(false)}
-                className="block rounded px-2.5 py-1.5 text-xs text-[#94A3B8] hover:bg-[#171F2E] hover:text-[#F8FAFC]"
+                className="block rounded px-2.5 py-1.5 text-xs text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
               >
                 Export Center
               </Link>
               <Link
                 to="/docs"
                 onClick={() => setProfileOpen(false)}
-                className="block rounded px-2.5 py-1.5 text-xs text-[#94A3B8] hover:bg-[#171F2E] hover:text-[#F8FAFC]"
+                className="block rounded px-2.5 py-1.5 text-xs text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
               >
                 PostgreSQL Isolation Guide
               </Link>

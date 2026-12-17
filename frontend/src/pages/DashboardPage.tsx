@@ -86,7 +86,7 @@ export function DashboardPage() {
       accessor: (r) => r.runId,
       sortable: true,
       cell: (r) => (
-        <span className="font-mono text-xs text-[#C7D2FE]">{r.runId}</span>
+        <span className="font-mono text-xs font-medium text-[#4338CA]">{r.runId}</span>
       ),
     },
     {
@@ -96,8 +96,8 @@ export function DashboardPage() {
       sortable: true,
       cell: (r) => (
         <div className="min-w-[180px]">
-          <div className="font-medium text-[#F8FAFC]">{r.testName}</div>
-          <div className="text-xs text-[#94A3B8]">{r.variantLabel}</div>
+          <div className="font-medium text-[#0F172A]">{r.testName}</div>
+          <div className="text-xs text-[#475569]">{r.variantLabel}</div>
         </div>
       ),
     },
@@ -107,7 +107,7 @@ export function DashboardPage() {
       accessor: (r) => r.isolationLevel,
       cell: (r) => (
         <div className="flex flex-col gap-1 items-start">
-          <span className="text-xs text-[#94A3B8]">{r.database}</span>
+          <span className="text-xs text-[#475569]">{r.database}</span>
           <IsolationBadge level={r.isolationLevel} />
         </div>
       ),
@@ -118,7 +118,7 @@ export function DashboardPage() {
       accessor: (r) => r.createdAt,
       sortable: true,
       cell: (r) => (
-        <span className="font-mono text-xs text-[#94A3B8] whitespace-nowrap">
+        <span className="font-mono text-xs text-[#475569] whitespace-nowrap">
           {formatShortDate(r.createdAt)}
         </span>
       ),
@@ -140,7 +140,7 @@ export function DashboardPage() {
       accessor: (r) => r.conflictCount,
       sortable: true,
       cell: (r) => (
-        <span className="font-mono text-xs text-[#F8FAFC]">
+        <span className="font-mono text-xs font-medium text-[#0F172A]">
           {r.conflictCount}
         </span>
       ),
@@ -229,7 +229,7 @@ export function DashboardPage() {
               isSample={showSampleBadge}
             />
             <MetricCard
-              label="Average Execution Time"
+              label="Avg Execution Time"
               value={
                 loading || !overview
                   ? "—"
@@ -252,8 +252,8 @@ export function DashboardPage() {
               description="Daily sample run outcomes segmented by invariant pass, confirmed conflict, and DB error failure."
               isSampleData={showSampleBadge}
               headerAction={
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#94A3B8]">
-                  <Activity className="h-3.5 w-3.5 text-[#6366F1]" />
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#475569]">
+                  <Activity className="h-3.5 w-3.5 text-[#4F46E5]" />
                   Daily Breakdown
                 </span>
               }
@@ -265,50 +265,51 @@ export function DashboardPage() {
                     margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
                   >
                     <CartesianGrid
-                      stroke="#232D42"
+                      stroke="#E2E8F0"
                       strokeDasharray="3 3"
                       vertical={false}
                     />
                     <XAxis
                       dataKey="date"
-                      stroke="#94A3B8"
+                      stroke="#475569"
                       fontSize={11}
                       tickLine={false}
-                      axisLine={{ stroke: "#232D42" }}
+                      axisLine={{ stroke: "#CBD5E1" }}
                     />
                     <YAxis
                       allowDecimals={false}
-                      stroke="#94A3B8"
+                      stroke="#475569"
                       fontSize={11}
                       tickLine={false}
                       axisLine={false}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#101522",
-                        borderColor: "#32405C",
+                        backgroundColor: "#FFFFFF",
+                        borderColor: "#E2E8F0",
                         borderRadius: "6px",
-                        color: "#F8FAFC",
+                        color: "#0F172A",
                         fontSize: "12px",
+                        boxShadow: "0 4px 12px rgba(15,23,42,0.08)",
                       }}
                     />
                     <Bar
                       dataKey="passed"
                       name="Passed"
                       stackId="runs"
-                      fill="#22C55E"
+                      fill="#16A34A"
                     />
                     <Bar
                       dataKey="conflicts"
                       name="Conflicts"
                       stackId="runs"
-                      fill="#F59E0B"
+                      fill="#D97706"
                     />
                     <Bar
                       dataKey="failed"
                       name="Failed (DB Error)"
                       stackId="runs"
-                      fill="#EF4444"
+                      fill="#DC2626"
                       radius={[3, 3, 0, 0]}
                     />
                   </BarChart>
@@ -336,18 +337,19 @@ export function DashboardPage() {
                         <Cell
                           key={entry.type}
                           fill={entry.color}
-                          stroke="#0B0F19"
+                          stroke="#FFFFFF"
                           strokeWidth={2}
                         />
                       ))}
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#101522",
-                        borderColor: "#32405C",
+                        backgroundColor: "#FFFFFF",
+                        borderColor: "#E2E8F0",
                         borderRadius: "6px",
-                        color: "#F8FAFC",
+                        color: "#0F172A",
                         fontSize: "12px",
+                        boxShadow: "0 4px 12px rgba(15,23,42,0.08)",
                       }}
                     />
                   </PieChart>
@@ -369,11 +371,11 @@ export function DashboardPage() {
                           className="h-2.5 w-2.5 rounded-sm shrink-0"
                           style={{ backgroundColor: item.color }}
                         />
-                        <span className="text-[#94A3B8] truncate">
+                        <span className="text-[#475569] truncate">
                           {item.label}
                         </span>
                       </div>
-                      <span className="font-mono font-medium text-[#F8FAFC]">
+                      <span className="font-mono font-medium text-[#0F172A]">
                         {item.count} ({pct}%)
                       </span>
                     </div>
@@ -387,10 +389,10 @@ export function DashboardPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-[#F8FAFC]">
+                <h2 className="text-base font-semibold text-[#0F172A]">
                   Recent Test Runs
                 </h2>
-                <p className="text-xs text-[#94A3B8]">
+                <p className="text-xs text-[#475569]">
                   Latest concurrent executions (run lifecycle status kept separate from invariant result; sample data).
                 </p>
               </div>

@@ -162,6 +162,13 @@ export const dataraceService = {
     const isSafe = hasForUpdate || isSerializable;
 
     const now = new Date().toISOString();
+    const stripTxDelimiters = (rawSql: string): string => {
+      const cleaned = rawSql
+        .replace(/^\s*BEGIN(?:\s+ISOLATION\s+LEVEL\s+[A-Z ]+)?;\s*/im, "")
+        .replace(/\s*COMMIT;\s*$/im, "")
+        .trim();
+      return cleaned || rawSql.trim();
+    };
     const txList = test.transactions.map((tpl, idx) => {
       const txId = tpl.name || `T${idx + 1}`;
       return {
@@ -200,7 +207,7 @@ export const dataraceService = {
             opType: (hasForUpdate ? "LOCK" : "WRITE") as "LOCK" | "WRITE",
             table: "records",
             keys: ["records:id=1"],
-            sql: tpl.sql.trim(),
+            sql: stripTxDelimiters(tpl.sql),
             startOffsetMs: idx * 6 + 8,
             durationMs: 6.2,
             rowcount: 1,

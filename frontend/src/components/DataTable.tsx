@@ -82,11 +82,11 @@ export function DataTable<T>({
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-[#232D42] bg-[#171F2E] p-4 space-y-3">
+      <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-4 space-y-3">
         {[1, 2, 3, 4].map((row) => (
           <div
             key={row}
-            className="h-10 animate-pulse rounded bg-[#151B29]"
+            className="h-10 animate-pulse rounded bg-[#F1F5F9]"
           />
         ))}
       </div>
@@ -104,7 +104,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="rounded-lg border border-[#232D42] bg-[#171F2E] overflow-hidden">
+    <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -116,14 +116,14 @@ export function DataTable<T>({
                     <button
                       type="button"
                       onClick={() => handleSort(col.id)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[#475569] hover:text-[#0F172A] cursor-pointer"
                     >
                       <span>{col.header}</span>
                       {isSorted ? (
                         sortDirection === "asc" ? (
-                          <ArrowUp className="h-3 w-3 text-[#6366F1]" />
+                          <ArrowUp className="h-3 w-3 text-[#4F46E5]" />
                         ) : (
-                          <ArrowDown className="h-3 w-3 text-[#6366F1]" />
+                          <ArrowDown className="h-3 w-3 text-[#4F46E5]" />
                         )
                       ) : (
                         <ArrowUpDown className="h-3 w-3 opacity-60" />

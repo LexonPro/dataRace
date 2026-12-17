@@ -1,6 +1,6 @@
 # DataRace Frontend
 
-Web interface for **DataRace — Database Concurrency Analyzer**, built with React, TypeScript (strict mode), Vite, Tailwind CSS v4, Radix UI / shadcn-style primitives, CodeMirror (PostgreSQL dialect), Recharts, and React Router.
+Web interface for **DataRace — Database Concurrency Analyzer**, built with React, TypeScript (strict mode), Vite, Tailwind CSS v4, Radix UI / shadcn-style primitives, CodeMirror (PostgreSQL light dialect), Recharts, and React Router using a crisp light SaaS interface (`#F8FAFC` canvas, `#FFFFFF` cards/sidebar, `#4F46E5` indigo accents).
 
 ## Setup & Development
 
@@ -36,6 +36,7 @@ frontend/
     │   ├── ConfirmationDialog.tsx
     │   ├── DataTable.tsx     # Generic sortable, scrollable table
     │   ├── EmptyState.tsx
+    │   ├── ErrorState.tsx
     │   ├── MetricCard.tsx
     │   ├── PageHeader.tsx
     │   ├── SQLCodeBlock.tsx  # PostgreSQL CodeMirror viewer/editor

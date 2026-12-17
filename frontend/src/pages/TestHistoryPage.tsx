@@ -1,9 +1,11 @@
 import * as React from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Clock, ExternalLink, History } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import {
   IsolationBadge,
@@ -19,15 +21,30 @@ export function TestHistoryPage() {
   const [tests, setTests] = React.useState<Test[]>([]);
   const [runs, setRuns] = React.useState<TestRun[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const loadHistory = React.useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [t, r] = await Promise.all([
+        dataraceService.listTests(),
+        dataraceService.listRuns(),
+      ]);
+      setTests(t);
+      setRuns(r);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load scenario history."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   React.useEffect(() => {
-    void Promise.all([dataraceService.listTests(), dataraceService.listRuns()])
-      .then(([t, r]) => {
-        setTests(t);
-        setRuns(r);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+    void loadHistory();
+  }, [loadHistory]);
 
   const selectedTestId = searchParams.get("test") ?? "ALL";
 
@@ -50,7 +67,7 @@ export function TestHistoryPage() {
               if (e.target.value === "ALL") setSearchParams({});
               else setSearchParams({ test: e.target.value });
             }}
-            className="h-9 rounded-md border border-[#232D42] bg-[#0B0F19] px-3 text-xs text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+            className="h-9 rounded-md border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
           >
             <option value="ALL">All Scenarios ({tests.length})</option>
             {tests.map((t) => (
@@ -62,8 +79,10 @@ export function TestHistoryPage() {
         }
       />
 
-      {loading ? (
-        <div className="h-64 animate-pulse rounded-lg bg-[#171F2E]" />
+      {error ? (
+        <ErrorState message={error} onRetry={() => void loadHistory()} />
+      ) : loading ? (
+        <div className="h-64 animate-pulse rounded-lg bg-[#E2E8F0]/70" />
       ) : visibleTests.length === 0 ? (
         <EmptyState
           title="No test history available"
@@ -75,52 +94,60 @@ export function TestHistoryPage() {
             const testRuns = runs
               .filter((r) => r.testId === test.testId)
               .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+            const passCount = testRuns.filter((r) => r.result === "Passed").length;
+            const issueCount = testRuns.length - passCount;
 
             return (
               <Card key={test.testId}>
                 <CardHeader className="pb-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <History className="h-4 w-4 text-[#6366F1]" />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <History className="h-4 w-4 text-[#4F46E5]" />
                         <CardTitle className="text-base">{test.name}</CardTitle>
-                        <span className="font-mono text-xs text-[#94A3B8]">
+                        <span className="font-mono text-xs text-[#64748B]">
                           {test.testId}
                         </span>
                       </div>
-                      <p className="text-xs text-[#94A3B8]">{test.description}</p>
+                      <p className="text-xs text-[#475569]">{test.description}</p>
                     </div>
-                    <IsolationBadge level={test.isolationLevel} />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="success">{passCount} Passed</Badge>
+                      <Badge variant={issueCount > 0 ? "warning" : "secondary"}>
+                        {issueCount} Conflict/Fail
+                      </Badge>
+                      <IsolationBadge level={test.isolationLevel} />
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent>
                   {testRuns.length === 0 ? (
-                    <div className="text-xs text-[#94A3B8]">
+                    <div className="text-xs text-[#64748B]">
                       No runs recorded for this scenario yet.
                     </div>
                   ) : (
-                    <div className="relative pl-5 border-l border-[#232D42] space-y-3">
+                    <div className="relative pl-5 border-l border-[#CBD5E1] space-y-3">
                       {testRuns.map((run) => (
                         <div
                           key={run.runId}
-                          className="relative flex flex-col gap-2 rounded-md border border-[#232D42] bg-[#101522] p-3 sm:flex-row sm:items-center sm:justify-between"
+                          className="relative flex flex-col gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <span
-                            className="absolute -left-[25px] top-4 h-2.5 w-2.5 rounded-full border-2 border-[#0B0F19] bg-[#6366F1]"
+                            className="absolute -left-[25px] top-4 h-2.5 w-2.5 rounded-full border-2 border-[#FFFFFF] bg-[#4F46E5]"
                             aria-hidden="true"
                           />
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono text-xs text-[#C7D2FE]">
+                              <span className="font-mono text-xs font-medium text-[#4338CA]">
                                 {run.runId}
                               </span>
-                              <span className="text-xs font-medium text-[#F8FAFC]">
+                              <span className="text-xs font-medium text-[#0F172A]">
                                 {run.variantLabel}
                               </span>
                               <RunStatusBadge status={run.status} />
                               <RunResultBadge result={run.result} />
                             </div>
-                            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#94A3B8] font-mono">
+                            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#475569] font-mono">
                               <span className="inline-flex items-center gap-1">
                                 <Clock className="h-3 w-3" />
                                 {formatTimestamp(run.createdAt)}
